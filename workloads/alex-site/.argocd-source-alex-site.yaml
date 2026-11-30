@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/bapttf/alex-site:sha-0ebe612
+  - ghcr.io/bapttf/alex-site:sha-1dde62f
