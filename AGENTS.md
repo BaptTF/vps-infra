@@ -66,6 +66,7 @@ build: automatic update of voyage
 - Namespace per service, named after the service
 - TLS: one wildcard cert (`bapttf.com` + `*.bapttf.com`) as Traefik's default TLSStore, issued via DNS-01/Cloudflare. Public IngressRoutes use `tls: {}` (no secretName), which requires Cloudflare Authenticated Origin Pulls. Private ingress: Tailscale `Ingress` with `ingressClassName: tailscale`
 - ArgoCD Image Updater auto-commits image tag bumps to `main` for first-party images (`ghcr.io/bapttf/*`, `ghcr.io/rjullien/*`) and `ghcr.io/lmandrelli/some-roast-bot`. Renovate opens PRs for third-party images, Helm charts, and other dependency updates (`renovate.json`)
+- Tailnet access (who reaches which tag and port) is documented only in the private repo `BaptTF/infra-private` (`tailscale/README.md`, `tailscale/access-map.md`). Link there; never restate grants in this public repo
 - Resource requests must be right-sized to actual usage -- the scheduler relies on them for multi-node placement. `system-reserved` and `kube-reserved` are configured on all nodes so allocatable reflects real available memory
 
 ## Gotchas

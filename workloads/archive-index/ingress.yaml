@@ -1,5 +1,5 @@
 # Lookup API on the tailnet, for comparing the archives with the photos on the NAS.
-# tag:archive-index (infra-private policy.hujson): admin, tag:agents and dsplay only, not the family.
+# tag:archive-index: who reaches it is in infra-private, tailscale/README.md.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

@@ -227,7 +227,7 @@ EOF
 curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL=v1.36 sh
 ```
 
-> **Note on egress-selector-mode:** the workers bind their kubelet to the Tailscale address (`address=` in the agent config below). With the default mode (`agent`), the API server reaches kubelets through the k3s agent tunnel, which dials `127.0.0.1:10250` on the worker and gets refused: `kubectl logs`, `kubectl exec` and `kubectl port-forward` then fail with `EOF` for every pod on that worker. `disabled` makes the API server dial each kubelet directly on its node IP over Tailscale (`tag:k3s` to `tag:k3s` is open). On an existing server, add the line to `/etc/rancher/k3s/config.yaml` and run `systemctl restart k3s`.
+> **Note on egress-selector-mode:** the workers bind their kubelet to the Tailscale address (`address=` in the agent config below). With the default mode (`agent`), the API server reaches kubelets through the k3s agent tunnel, which dials `127.0.0.1:10250` on the worker and gets refused: `kubectl logs`, `kubectl exec` and `kubectl port-forward` then fail with `EOF` for every pod on that worker. `disabled` makes the API server dial each kubelet directly on its node IP over Tailscale (allowed by the tailnet policy, see [Tailscale VPN Setup](#tailscale-vpn-setup)). On an existing server, add the line to `/etc/rancher/k3s/config.yaml` and run `systemctl restart k3s`.
 
 > **Note on system-reserved:** By default k3s sets allocatable = capacity, so the scheduler thinks ALL RAM is available for pods. The `system-reserved` and `kube-reserved` kubelet args reserve memory for the k3s server process (~1.6Gi) and OS, giving the scheduler a realistic view. Adjust values based on observed `k3s server` RSS (`ps aux --sort=-rss | grep k3s`).
 
@@ -359,11 +359,11 @@ kubectl get nodes -o wide
 
 ### Personal server worker (`tag:server`, tainted)
 
-Personal/home servers join as spare workers. They keep `tag:server` (not `tag:k3s`); the Tailscale policy in `infra-private` opens only the k3s ports between `tag:server` and `tag:k3s`. The worker is tainted so nothing schedules on it by default.
+Personal/home servers join as spare workers. They keep `tag:server` (not `tag:k3s`), whose tailnet access is limited to k3s (see [Tailscale VPN Setup](#tailscale-vpn-setup)). The worker is tainted so nothing schedules on it by default.
 
 Prerequisites: the generic worker prerequisites above, plus:
 
-- Tailscale tag `tag:server` and the policy applied (see `infra-private/tailscale/policy.hujson`).
+- Tailscale tag `tag:server` on the machine.
 - `unattended-upgrades` installed and configured (see "Unattended upgrades" above); kured reboots the node when needed.
 - The worker must not receive application workloads: use `dedicated=spare:NoSchedule`.
 
@@ -390,7 +390,7 @@ sysctl --system
 
 #### 3. Agent config
 
-The token must be copied from the admin machine: `tag:server` is denied SSH to the master. The worker only needs the token file.
+The token must be copied from the admin machine: `tag:server` has no SSH to the master. The worker only needs the token file.
 
 ```bash
 # From the admin machine
@@ -810,9 +810,9 @@ rm -f k3s.htpasswd
 `--append-only` is process-wide, so k8up and prune cannot share one process. Tailscale on the DS218play has a `tailscale0` interface, so both processes bind the Tailscale address `100.75.160.28` directly and `tailscale serve` is not used. The `tailscale-tun` boot task runs `tailscale configure-host` and restarts the package so Tailscale comes up in TUN mode; the script then waits up to 600 s for that address before starting. The DSM boot task above is what starts it again after a reboot.
 
 - Append-only, for k8up: `100.75.160.28:8000`. URL `rest:http://k3s:<htpasswd>@dsplay.tail4c7c90.ts.net:8000/k3s`. `--private-repos` requires the first folder to be the username. A second folder is a separate repository, so Immich originals use `/k3s/photos`.
-- Prune: `100.75.160.28:8001`. It shares `k3s.htpasswd` with the append-only listener, so the k8up password can also delete snapshots. Only the admin reaches `tcp:8001` on the tailnet. When a prune host is chosen, the prune listener gets its own htpasswd.
+- Prune: `100.75.160.28:8001`. It shares `k3s.htpasswd` with the append-only listener, so the k8up password can also delete snapshots. When a prune host is chosen, the prune listener gets its own htpasswd.
 
-The default-deny tailnet policy lets `tag:k3s` reach the NAS on `tcp:8000` only. The cluster reaches the NAS over a direct Tailscale path.
+Who reaches each port on the tailnet: [Tailscale VPN Setup](#tailscale-vpn-setup). The cluster reaches the NAS over a direct Tailscale path.
 
 Initialize the repository once from a tailnet host:
 
@@ -884,7 +884,7 @@ Discord bot from `lmandrelli/some-roast-bot` (image `ghcr.io/lmandrelli/some-roa
 
 ## Tailscale VPN Setup
 
-The tailnet policy (ACL) and the inventory of machines on the tailnet are kept in a private repository, `BaptTF/infra-private`, because they list personal email addresses and home LAN ranges. The policy is default deny and grants access by tag: `tag:k3s` for the nodes, `tag:k8s` for operator proxies, with dedicated tags for sensitive ingresses (`tag:bifrost`, `tag:gowa`, `tag:monitoring`).
+The tailnet policy (ACL), the access it grants and the inventory of machines on the tailnet live only in the private repository `BaptTF/infra-private`, because they list personal email addresses and home LAN ranges: `tailscale/README.md` (tags, access matrix, flows the cluster depends on), `tailscale/access-map.md` (diagrams, NetworkPolicies included), `devices/`. This README documents the tags the manifests set, not who reaches them.
 
 ### 1. Configure Tailscale in Infisical
 
@@ -914,7 +914,7 @@ The `hermes-leo` pod is a tailnet node itself (`tag:agents`, like the grokbot bo
 | Credential | Its own OAuth client (Auth Keys write, `tag:agents`), Infisical `/agents/hermes-leo/tailscale`, key `TS_AUTHKEY` (the bare client secret). `hermes-leo-infisical-secret-tailscale` renders it as `TS_AUTHKEY` with `?ephemeral=true&preauthorized=true`, in `hermes-leo-secret-tailscale`, read by the sidecar only |
 | Proxies | SOCKS5 `127.0.0.1:1055`, HTTP (CONNECT) `127.0.0.1:1056`. The `hermes-leo` container gets them as `TAILNET_SOCKS5_PROXY` and `TAILNET_HTTP_PROXY`; nothing is proxied by default |
 | Use | `curl --proxy "$TAILNET_SOCKS5_PROXY" https://iris.tail4c7c90.ts.net/status` (`socks5h`: MagicDNS names resolve through Tailscale). SSH: `ProxyCommand tailnet-nc %h %p` (`/usr/local/bin/tailnet-nc`, stdlib Python, ConfigMap `hermes-leo-tailnet-nc`; the image has no `nc`) |
-| Reach | What the tailnet policy grants `tag:agents` (`infra-private`, `tailscale/README.md`). No NetworkPolicy applies inside the tunnel |
+| Reach | What the tailnet policy grants `tag:agents` (see [Tailscale VPN Setup](#tailscale-vpn-setup)). No NetworkPolicy applies inside the tunnel |
 
 The sidecar has no probe and its secret is optional: if Tailscale cannot log in, Léo still starts, without the tailnet. Léo has no egress Service: a new tailnet target only needs a `tag:agents` grant in the policy.
 
