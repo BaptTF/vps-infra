@@ -4,7 +4,7 @@ metadata:
   name: prometheus
   namespace: monitoring
   annotations:
-    tailscale.com/tags: tag:monitoring
+    tailscale.com/tags: tag:prometheus
 spec:
   ingressClassName: tailscale
   tls:
@@ -58,7 +58,7 @@ metadata:
   name: prometheus-longterm
   namespace: monitoring
   annotations:
-    tailscale.com/tags: tag:monitoring
+    tailscale.com/tags: tag:prometheus
 spec:
   ingressClassName: tailscale
   tls:

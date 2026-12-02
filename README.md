@@ -683,7 +683,7 @@ Alerts the agent cannot act on go to the `discord` receiver. Alertmanager 0.34.2
 The routes are in `system/monitoring/values/kube-prometheus-stack.yaml`. Sent to Discord:
 
 - `HomeAssistantDown`.
-- `TargetDown` only when `job` is `homeassistant`, `homeassistant-livebox`, or `homeassistant-eyg` (instances outside the cluster), or `node-exporter` or `kubelet` (node-level scrapes that fail when a host is unreachable). Alertmanager cannot match "the node is down" more finely than the job label; routing every `TargetDown` would also hide an application scrape failure (Immich, bifrost, SNMP). Any other `TargetDown` stays on the webhook.
+- `TargetDown` only when `job` is `homeassistant`, `homeassistant-livebox`, `homeassistant-eyg`, or `homeassistant-appart` (instances outside the cluster), or `node-exporter` or `kubelet` (node-level scrapes that fail when a host is unreachable). Alertmanager cannot match "the node is down" more finely than the job label; routing every `TargetDown` would also hide an application scrape failure (Immich, bifrost, SNMP). Any other `TargetDown` stays on the webhook.
 - `TraefikService5xx` and `TraefikHighLatencyP95` only when `exported_service` is the Roquefort or Eyguians IngressRoute (`ha-ha-<20 hex>@kubernetescrd` or `ha-eyg-ha-eyg-<20 hex>@kubernetescrd`). Traefik errors for every other service stay on the webhook. The livebox instance has no IngressRoute.
 - `LocalPathPVCOverRequested`. local-path does not enforce the request. `LocalPathPVCGrowingFast` stays on the webhook.
 - `KubeNodeNotReady`, `KubeNodeUnreachable`, `KubeletDown`, and `KubeletInstanceUnreachable`. A down node cannot be fixed in GitOps. `KubeDaemonSetRolloutStuck` and `KubeDaemonSetMisScheduled` stay on the webhook (a broken DaemonSet rollout is actionable). An inhibit rule without `equal` mutes those two and `KubeletInstanceUnreachable` while `KubeNodeNotReady` or `KubeNodeUnreachable` is already firing, so a down node's fallout is not a second page.
@@ -713,6 +713,7 @@ Path `/monitoring/scrape` -> Secret `monitoring-scrape-auth` (mounted in Prometh
 | `HA_TOKEN` | Prometheus scrape of `homeassistant` (`/api/prometheus`, 60s) |
 | `HA_CAM_TOKEN` | Prometheus scrape of `homeassistant-cam` (60s) |
 | `HA_EYG_TOKEN` | Prometheus scrape of `homeassistant-eyg` (120s, the Pi 3) |
+| `HA_APPART_TOKEN` | Prometheus scrape of `homeassistant-appart` (`/api/prometheus`, 60s) |
 | `SNMP_COMMUNITY` | snmp-exporter read of `dsplay.tail4c7c90.ts.net`. Read-only community, no quotes, backslashes or spaces. |
 
 Path `/monitoring/billing` -> Secret `billing-exporter` (billing-exporter only):
@@ -734,7 +735,7 @@ Path `/monitoring/cloudflare` -> Secret `cloudflare-exporter` (cloudflare-export
 
 SearXNG `/metrics` stays off until path `/agents/searxng` also has `OPEN_METRICS` (the basic-auth password; the username is ignored).
 
-Nothing uses the host network. Off-cluster targets (the three Home Assistants and the NAS over SNMP/UDP 161) are reached through Tailscale egress Services in `system/monitoring/tailscale-egress.yaml` (`ha-home`, `ha-cam`, `ha-eyg`, `nas-snmp`), the same pattern as `nas-proxy`. App metrics that are enabled in-cluster: Traefik, Argo CD, cert-manager, sealed-secrets, CNPG, Authelia (`:9959`), Immich (`8081` and `8082`), Vikunja (`/api/v1/metrics`, denied on the public ingress), Bifrost, Camille, the image updater, and R2 storage through cloudflare-exporter. Vaultwarden and LLDAP have no metrics endpoint.
+Nothing uses the host network. Off-cluster targets (the four Home Assistants and the NAS over SNMP/UDP 161) are reached through Tailscale egress Services in `system/monitoring/tailscale-egress.yaml` (`ha-home`, `ha-cam`, `ha-eyg`, `ha-appart`, `nas-snmp`), the same pattern as `nas-proxy`. App metrics that are enabled in-cluster: Traefik, Argo CD, cert-manager, sealed-secrets, CNPG, Authelia (`:9959`), Immich (`8081` and `8082`), Vikunja (`/api/v1/metrics`, denied on the public ingress), Bifrost, Camille, the image updater, and R2 storage through cloudflare-exporter. Vaultwarden and LLDAP have no metrics endpoint.
 
 ### CNPG backups
 

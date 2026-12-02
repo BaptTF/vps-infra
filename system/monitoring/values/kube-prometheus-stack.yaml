@@ -69,6 +69,16 @@ prometheus:
             labels:
               instance: homeassistant-eyg
               env: eyg
+      - job_name: homeassistant-appart
+        scrape_interval: 60s
+        metrics_path: /api/prometheus
+        scheme: http
+        bearer_token_file: /etc/prometheus/secrets/monitoring-scrape-auth/HA_APPART_TOKEN
+        static_configs:
+          - targets: ["ha-appart.monitoring.svc.cluster.local:8123"]
+            labels:
+              instance: homeassistant-appart
+              env: appart
       - job_name: snmp-dsplay
         scrape_interval: 60s
         scrape_timeout: 30s
@@ -183,7 +193,7 @@ alertmanager:
           repeat_interval: 4h
           matchers:
             - alertname = "TargetDown"
-            - job =~ "^(homeassistant|homeassistant-livebox|homeassistant-eyg)$"
+            - job =~ "^(homeassistant|homeassistant-livebox|homeassistant-eyg|homeassistant-appart)$"
         - receiver: discord
           repeat_interval: 4h
           matchers:

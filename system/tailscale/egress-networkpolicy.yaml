@@ -41,7 +41,7 @@ spec:
         values: [monitoring]
       - key: tailscale.com/parent-resource
         operator: In
-        values: [ha-home, ha-cam, ha-eyg, nas-snmp]
+        values: [ha-home, ha-cam, ha-eyg, ha-appart, nas-snmp]
   policyTypes:
     - Ingress
   ingress:
@@ -101,7 +101,7 @@ spec:
     matchExpressions:
       - key: tailscale.com/parent-resource
         operator: In
-        values: [ha, ha-eyg, ha-home, ha-cam, nas-snmp, nas-proxy]
+        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, nas-snmp, nas-proxy]
   policyTypes:
     - Ingress
   ingress:

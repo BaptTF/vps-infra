@@ -49,6 +49,21 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: ha-appart
+  namespace: monitoring
+  annotations:
+    tailscale.com/tailnet-fqdn: homeassistant-appart.tail4c7c90.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: nas-snmp
   namespace: monitoring
   annotations:

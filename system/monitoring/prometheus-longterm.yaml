@@ -76,7 +76,7 @@ spec:
   scrapeTimeout: 2m
   params:
     "match[]":
-      - '{job=~"homeassistant|homeassistant-eyg|node-exporter"}'
+      - '{job=~"homeassistant|homeassistant-eyg|homeassistant-appart|node-exporter"}'
   staticConfigs:
     - targets:
         - kps-kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
