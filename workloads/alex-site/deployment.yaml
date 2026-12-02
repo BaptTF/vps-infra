@@ -1,5 +1,6 @@
-# Alex's site at alex.bapttf.com (repo BaptTF/alex-site): static SvelteKit build
-# served by Static Web Server. Image tag bumped by ArgoCD Image Updater.
+# Alex's site at alex.bapttf.com (repo BaptTF/alex-site): SvelteKit static build
+# served by a Bun HTTP server with a live Home Assistant proxy (/api/ha/*).
+# Image tag bumped by ArgoCD Image Updater.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -7,6 +8,8 @@ metadata:
   namespace: alex-site
   labels:
     app: alex-site
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
 spec:
   revisionHistoryLimit: 2
   replicas: 1
@@ -39,6 +42,17 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: HA_URL
+              value: http://ha-appart.alex-site.svc.cluster.local:8123
+            - name: HA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: alex-site-ha-secret
+                  key: HA_TOKEN
+                  optional: true
           livenessProbe:
             httpGet:
               path: /health
@@ -53,8 +67,14 @@ spec:
             periodSeconds: 10
           resources:
             requests:
-              cpu: 5m
-              memory: 16Mi
+              cpu: 10m
+              memory: 48Mi
             limits:
-              cpu: 100m
-              memory: 64Mi
+              cpu: 250m
+              memory: 192Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

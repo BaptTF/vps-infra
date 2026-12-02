@@ -5,6 +5,7 @@ namespace: alex-site
 
 resources:
   - infisical-secret.yaml
+  - tailscale-egress.yaml
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml

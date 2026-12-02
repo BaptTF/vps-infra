@@ -91,6 +91,29 @@ spec:
         - protocol: TCP
           port: 3128
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: alex-site-egress
+spec:
+  podSelector:
+    matchLabels:
+      tailscale.com/parent-resource: ha-appart
+      tailscale.com/parent-resource-ns: alex-site
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: alex-site
+          podSelector:
+            matchLabels:
+              app: alex-site
+      ports:
+        - protocol: TCP
+          port: 8123
+---
 # WireGuard from tailnet peers lands on a random high UDP port of each proxy.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

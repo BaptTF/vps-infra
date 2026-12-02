@@ -27,3 +27,11 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: ""
+      kind: Service
+      name: ha-appart
+      namespace: alex-site
+      jsonPointers:
+        - /spec/externalName
