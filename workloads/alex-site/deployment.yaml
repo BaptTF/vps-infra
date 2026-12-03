@@ -60,7 +60,7 @@ spec:
                   key: ALEXA_SKILL_ID
                   optional: true
             - name: HA_CONVERSATION_AGENT
-              value: conversation.qwen3_5_9b
+              value: conversation.opencode_go_claude_haiku_5_5
           livenessProbe:
             httpGet:
               path: /health
