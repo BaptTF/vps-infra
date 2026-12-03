@@ -1,0 +1,123 @@
+# Active-active HTTP proxy pool over both residential Squid exits (dsplay + homeassistant-appart).
+# TCP health checks evict a down exit in 10s so SearXNG stays up when one site reboots.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: egress-proxy-config
+  namespace: openclaw
+  labels:
+    app: egress-proxy
+data:
+  haproxy.cfg: |
+    global
+      maxconn 512
+      log stdout format raw local0 notice
+
+    defaults
+      mode tcp
+      log global
+      timeout connect 5s
+      timeout client 60s
+      timeout server 60s
+
+    resolvers k8s
+      parse-resolv-conf
+      resolve_retries 3
+      timeout resolve 1s
+      timeout retry 1s
+      hold valid 30s
+      hold other 10s
+      hold refused 10s
+      hold nx 10s
+
+    frontend proxy_in
+      bind *:3128
+      default_backend proxy_pool
+
+    backend proxy_pool
+      balance roundrobin
+      option tcp-check
+      default-server resolvers k8s init-addr libc,none inter 5s fall 2 rise 2
+      server nas nas-proxy.openclaw.svc.cluster.local:3128 check
+      server appart appart-proxy.openclaw.svc.cluster.local:3128 check
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: egress-proxy
+  namespace: openclaw
+  labels:
+    app: egress-proxy
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: egress-proxy
+  template:
+    metadata:
+      labels:
+        app: egress-proxy
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+        runAsNonRoot: true
+        runAsUser: 99
+        runAsGroup: 99
+      containers:
+        - name: haproxy
+          image: haproxy:3.0.10-alpine
+          args: ["-f", "/usr/local/etc/haproxy/haproxy.cfg", "-db"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: proxy
+              containerPort: 3128
+              protocol: TCP
+          livenessProbe:
+            tcpSocket:
+              port: proxy
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: proxy
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: config
+              mountPath: /usr/local/etc/haproxy/haproxy.cfg
+              subPath: haproxy.cfg
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: egress-proxy-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: egress-proxy
+  namespace: openclaw
+  labels:
+    app: egress-proxy
+spec:
+  selector:
+    app: egress-proxy
+  ports:
+    - name: proxy
+      port: 3128
+      targetPort: proxy
+      protocol: TCP

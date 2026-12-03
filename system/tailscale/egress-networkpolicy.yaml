@@ -73,8 +73,11 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      tailscale.com/parent-resource: nas-proxy
       tailscale.com/parent-resource-ns: openclaw
+    matchExpressions:
+      - key: tailscale.com/parent-resource
+        operator: In
+        values: [nas-proxy, appart-proxy]
   policyTypes:
     - Ingress
   ingress:
@@ -86,7 +89,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [camofox, searxng, hermes-leo]
+                values: [camofox, searxng, hermes-leo, egress-proxy]
       ports:
         - protocol: TCP
           port: 3128
@@ -124,7 +127,7 @@ spec:
     matchExpressions:
       - key: tailscale.com/parent-resource
         operator: In
-        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, nas-snmp, nas-proxy]
+        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, nas-snmp, nas-proxy, appart-proxy]
   policyTypes:
     - Ingress
   ingress:

@@ -21,6 +21,6 @@ engines:
 
 outgoing:
   proxies:
-    http: http://nas-proxy.openclaw.svc.cluster.local:3128
-    https: http://nas-proxy.openclaw.svc.cluster.local:3128
+    http: http://egress-proxy.openclaw.svc.cluster.local:3128
+    https: http://egress-proxy.openclaw.svc.cluster.local:3128
   request_timeout: 10
