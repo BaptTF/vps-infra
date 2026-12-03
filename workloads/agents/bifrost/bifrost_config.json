@@ -204,6 +204,15 @@
         "provider_configs": [
           { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
         ]
+      },
+      {
+        "id": "ha-appart",
+        "name": "ha-appart",
+        "value": "env.BIFROST_VK_HA_APPART",
+        "is_active": true,
+        "provider_configs": [
+          { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ]
       }
     ],
     "pricing_overrides": [

@@ -1076,6 +1076,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `hermes-lya` | Hermes Lya | same as Leo |
 | `vulcain` | Vulcain | same as Leo |
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
+| `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same as Leo |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Leo |
 
