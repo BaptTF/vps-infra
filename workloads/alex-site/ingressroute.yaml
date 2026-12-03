@@ -8,6 +8,12 @@ spec:
   entryPoints:
     - websecure
   routes:
+    # Alexa Custom Skill webhook: authenticated by Amazon RSA signature + ALEXA_SKILL_ID.
+    - match: Host(`alex.bapttf.com`) && Path(`/api/alexa`)
+      kind: Rule
+      services:
+        - name: alex-site
+          port: 80
     - match: Host(`alex.bapttf.com`)
       kind: Rule
       middlewares:

@@ -864,9 +864,9 @@ Deploy key `k3s-camille.bapttf.com` (read-only). Private key in Infisical, proje
 
 ## Alex (alex.bapttf.com)
 
-Alex's site, repo `BaptTF/alex-site` (SvelteKit static build served by Bun `server.ts` on 8080, with a live Home Assistant proxy under `/api/ha/*`). First page: the apartment live control dashboard, interactive 2D floor plan with presence sensors and fields of view, and installation guide (`/appartement`). Another page for Alex is a route of this site, not a new hostname.
+Alex's site, repo `BaptTF/alex-site` (SvelteKit static build served by Bun `server.ts` on 8080, with a live Home Assistant proxy under `/api/ha/*` and an Alexa Custom Skill webhook at `/api/alexa`). First page: the apartment live control dashboard, interactive 2D floor plan with presence sensors and fields of view, and installation guide (`/appartement`). Another page for Alex is a route of this site, not a new hostname.
 
-Image `ghcr.io/bapttf/alex-site`, private, built by GitHub Actions on push to `main` of the private repo `BaptTF/alex-site` and bumped by Image Updater (`sha-*` tags). The repo has the Write role in the package's Actions access. Pull secret and Image Updater credentials from Infisical `/github/b`; Home Assistant token (`HA_TOKEN`) from Infisical `/alex-site`. Authelia allows `group:family`. Egress: DNS and Tailscale egress Service `ha-appart` (`homeassistant-appart.tail4c7c90.ts.net:8123`).
+Image `ghcr.io/bapttf/alex-site`, private, built by GitHub Actions on push to `main` of the private repo `BaptTF/alex-site` and bumped by Image Updater (`sha-*` tags). The repo has the Write role in the package's Actions access. Pull secret and Image Updater credentials from Infisical `/github/b`; Home Assistant token (`HA_TOKEN`) and optional Alexa Skill ID (`ALEXA_SKILL_ID`) from Infisical `/alex-site`. Authelia allows `group:family`, except `POST /api/alexa` which verifies Amazon's RSA request signature and `ALEXA_SKILL_ID` (returns 503 if unset). Egress: DNS, Tailscale egress Service `ha-appart` (`homeassistant-appart.tail4c7c90.ts.net:8123`), and public HTTPS (443) for Amazon's certificate chain and Alexa Progressive Response API.
 
 ---
 

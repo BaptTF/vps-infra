@@ -53,6 +53,14 @@ spec:
                   name: alex-site-ha-secret
                   key: HA_TOKEN
                   optional: true
+            - name: ALEXA_SKILL_ID
+              valueFrom:
+                secretKeyRef:
+                  name: alex-site-ha-secret
+                  key: ALEXA_SKILL_ID
+                  optional: true
+            - name: HA_CONVERSATION_AGENT
+              value: conversation.qwen3_5_9b
           livenessProbe:
             httpGet:
               path: /health
