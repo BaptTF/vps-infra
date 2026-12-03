@@ -589,7 +589,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | uid | Containers |
 |---|---|
 | 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain |
-| 999 / 977 / 101 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) |
+| 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
 | 65532 | ai-usage-exporter, alex-site, billing-exporter, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry) |
@@ -733,7 +733,7 @@ Path `/monitoring/cloudflare` -> Secret `cloudflare-exporter` (cloudflare-export
 | `CF_API_TOKEN` | Cloudflare **user** API token (My Profile > API Tokens, not an account-owned token: release 0.2.3 verifies it through `/user/tokens/verify` and crashloops otherwise), with Account Analytics Read and Account Settings Read. |
 | `CF_ACCOUNTS` | Cloudflare account ID. Unused by release 0.2.3, which reports every account the token can read; kept for newer releases. |
 
-SearXNG `/metrics` stays off until path `/agents/searxng` also has `OPEN_METRICS` (the basic-auth password; the username is ignored).
+SearXNG `/metrics` stays off until path `/agents/searxng` also has `OPEN_METRICS` (the basic-auth password; the username is ignored). Its Tailscale ingress carries `tag:searxng` (`workloads/agents/searxng/tailscale-ingress.yaml`), and its outbound traffic goes through the HAProxy failover pool `egress-proxy:3128` (`workloads/agents/nas-proxy/egress-proxy.yaml`), balancing across `nas-proxy` (`dsplay:3128`) and `appart-proxy` (`homeassistant-appart:3128`).
 
 Nothing uses the host network. Off-cluster targets (the four Home Assistants and the NAS over SNMP/UDP 161) are reached through Tailscale egress Services in `system/monitoring/tailscale-egress.yaml` (`ha-home`, `ha-cam`, `ha-eyg`, `ha-appart`, `nas-snmp`), the same pattern as `nas-proxy`. App metrics that are enabled in-cluster: Traefik, Argo CD, cert-manager, sealed-secrets, CNPG, Authelia (`:9959`), Immich (`8081` and `8082`), Vikunja (`/api/v1/metrics`, denied on the public ingress), Bifrost, Camille, the image updater, and R2 storage through cloudflare-exporter. Vaultwarden and LLDAP have no metrics endpoint.
 
