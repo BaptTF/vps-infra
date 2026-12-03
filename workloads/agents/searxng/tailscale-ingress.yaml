@@ -4,6 +4,8 @@ metadata:
   name: searxng
   labels:
     app: searxng
+  annotations:
+    tailscale.com/tags: tag:searxng
 spec:
   ingressClassName: tailscale
   tls:

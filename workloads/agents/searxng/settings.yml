@@ -15,10 +15,9 @@ engines:
   - name: google
     disabled: false
   - name: bing
-    disabled: false
+    disabled: true
   - name: startpage
-    inactive: false
-    disabled: false
+    disabled: true
 
 outgoing:
   proxies:
