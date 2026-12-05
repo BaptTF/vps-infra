@@ -505,7 +505,7 @@ To rename a host: pin the current `node-name:`, add the new name to `tls-san` on
 
 Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall setup; only apt changes.
 
-1. Silence Alertmanager except `Watchdog` (`amtool silence add 'alertname!=Watchdog' --duration=90m`), then `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`. Pods on the node's local-path volumes stay Pending until it is back (on atlas: Prometheus, Loki, vikunja, vulcain, assisted-teacher-backend). kured only reboots between 08:30 and 10:30.
+1. Silence Alertmanager except `Watchdog` (`amtool silence add 'alertname!=Watchdog' --duration=90m`), then `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`. Pods on the node's local-path volumes stay Pending until it is back (on atlas: Prometheus, Loki, vikunja, vulcain, assisted-teacher-backend, openbot). kured only reboots between 08:30 and 10:30.
 2. Run apt from a transient unit, `systemd-run --unit=upgrade sh -c '... > /root/upgrade.log 2>&1'`: the tailscaled upgrade cuts the Tailscale SSH session. Use `DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none` and `-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold` to keep local config (`/etc/default/grub` holds `net.ifnames=0`, which names the interface `eth0`). First `full-upgrade` on the current release, then `sed -i s/bookworm/trixie/g` on `/etc/apt/sources.list` and `/etc/apt/sources.list.d/tailscale.list`, `upgrade --without-new-pkgs`, `full-upgrade`, `autoremove --purge`, `dpkg --audit`.
 3. Before rebooting, check `find /etc -name '*.ucf-dist' -o -name '*.dpkg-dist'` and `systemctl --failed`, then reboot.
 4. After the reboot:
@@ -568,7 +568,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `immich`, `lldap`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels through `managedNamespaceMetadata` in their Application CR: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `immich`, `lldap`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels through `managedNamespaceMetadata` in their Application CR: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -588,7 +588,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 
 | uid | Containers |
 |---|---|
-| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain |
+| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
 | 65532 | ai-usage-exporter, alex-site, billing-exporter, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast |
@@ -764,6 +764,7 @@ k8up only backs up a PVC annotated `k8up.io/backup: "true"`:
 | `vulcain-data` | `vulcain` | `/k3s` |
 | `gowa-storage` | `gowa` | `/k3s` |
 | `assisted-teacher-workspace` | `assisted-teacher` | `/k3s` |
+| `openbot-data` | `openbot` | `/k3s` |
 
 Caches (Immich machine-learning, Prometheus, Loki), Authelia sessions (`authelia-valkey`), and the CNPG data directories are left out. `hermes-leo-data` is the Hermes Leo volume. `immich-library` and `immich-storagebox` carry `backup.bapttf.com/repository` so each schedule takes only its own volume. Schedules run between 02:00 and 04:00 UTC. Prune and check are not scheduled in the cluster: the listener k8up uses is append-only. The Pi prunes `/k3s` only.
 
@@ -880,6 +881,30 @@ Discord bot from `lmandrelli/some-roast-bot` (image `ghcr.io/lmandrelli/some-roa
 | LLM | Bifrost VK `some-roast`, `opencode-go/glm-5.3-flash` (images go to the same model) |
 | Database | `some_roast` on `postgres-cluster` (`DATABASE_URL`), credentials in Infisical `/some-roast/db`. Schema migrations run at bot startup |
 | Egress | DNS, Bifrost, Postgres, Internet on 443 without private ranges |
+
+---
+
+## OpenBot
+
+Self-hosted [OpenBot](https://openbot.run) server (`ghcr.io/nightly-labs/openbot`, pinned exact tag, bumped via Renovate PRs — never auto-updated because DB migrations are one-way and `docker/seccomp.json` may change). No Service, no ingress: connects outbound only and is driven from `openbot.run/app` or the desktop/mobile apps.
+
+| What | Where |
+|---|---|
+| Node | Pinned to `atlas` (`vmi2735515.contaboserver.net`) to isolate its custom seccomp profile from `zeus` |
+| Seccomp (manual node op) | `/var/lib/kubelet/seccomp/profiles/openbot-seccomp.json` on `atlas` (mode `0644`, from `nightly-labs/openbot` tag `v<version>/docker/seccomp.json`). Extends Docker's default profile with `clone`/`unshare` for the Electron user-namespace sandbox |
+| Storage | `openbot-data` (`local-path`, 30 Gi, `/data`, k8up daily at 03:30 UTC). Keep `/data` as one unit (keyring + password + SQLite `openbot.db`). `/dev/shm` is a 1 Gi `Memory` `emptyDir` |
+| Resources | `requests: 500m / 1Gi`, `limits: 2 / 3Gi` (cgroup v2 ceiling caps concurrent turns at 2) |
+| Egress | DNS, Bifrost (`:8080`), public Internet (`443`, `80`, UDP for Signal/WebRTC/TURN) without private ranges (`openbot-egress` scoped to `app: openbot` so k8up jobs can reach the NAS) |
+| Sign-in | `kubectl -n openbot exec -it deploy/openbot -- openbot login` (or `openbot login --claim` / `openbot mobile-connect`) |
+
+Node setup on `atlas` (and check diff before merging Renovate bumps):
+
+```bash
+mkdir -p /var/lib/kubelet/seccomp/profiles
+curl -fsSL "https://raw.githubusercontent.com/nightly-labs/openbot/v<version>/docker/seccomp.json" \
+  -o /var/lib/kubelet/seccomp/profiles/openbot-seccomp.json
+chmod 0644 /var/lib/kubelet/seccomp/profiles/openbot-seccomp.json
+```
 
 ---
 

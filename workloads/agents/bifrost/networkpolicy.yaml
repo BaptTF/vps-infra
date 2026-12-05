@@ -35,6 +35,12 @@ spec:
               app: some-roast
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: openbot
+          podSelector:
+            matchLabels:
+              app: openbot
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: tailscale
           podSelector:
             matchLabels:

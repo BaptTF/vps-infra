@@ -1,0 +1,59 @@
+# No ingress into the openbot namespace (OpenBot publishes no port).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: openbot
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# Egress for the openbot pod only (keeps k8up backup jobs in this namespace
+# able to reach the NAS over Tailscale). Allows DNS, Bifrost, and public
+# Internet (HTTPS/HTTP + UDP for Signal/WebRTC/TURN) without private ranges
+# (LAN, pods, services, tailnet).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: openbot-egress
+  namespace: openbot
+spec:
+  podSelector:
+    matchLabels:
+      app: openbot
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openclaw
+          podSelector:
+            matchLabels:
+              app: bifrost
+      ports:
+        - protocol: TCP
+          port: 8080
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 80
+        - protocol: UDP

@@ -115,6 +115,13 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>[a-f0-9]+)$"
     },
     {
+      "description": "OpenBot: semver tags X.Y.Z only (ignore v-prefixed, arch-suffixed and sha tags); manual PR review required to check docker/seccomp.json diff before upgrading",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/nightly-labs/openbot"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      "automerge": false
+    },
+    {
       "description": "Label major updates for manual review",
       "matchManagers": [
         "kustomize",
