@@ -1071,7 +1071,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 
 | VK (`id`) | Used by | Access |
 |---|---|---|
-| `hermes-lea` | Hermes Lea | every provider (`allow_all_providers`) |
+| `hermes-lea` | Hermes Lea | `bedrock`, `groq` |
 | `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go` (no `bedrock`) |
 | `hermes-lya` | Hermes Lya | same as Leo |
 | `vulcain` | Vulcain | same as Leo |

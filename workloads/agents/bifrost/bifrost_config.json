@@ -138,7 +138,10 @@
         "name": "hermes-lea",
         "value": "env.BIFROST_VK_HERMES_LEA",
         "is_active": true,
-        "allow_all_providers": true
+        "provider_configs": [
+          { "provider": "bedrock", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
+          { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ]
       },
       {
         "id": "hermes-leo",

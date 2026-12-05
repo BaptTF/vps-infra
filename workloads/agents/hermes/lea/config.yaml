@@ -25,7 +25,7 @@ platforms:
       drop_pending_on_cold_boot: false
 delegation:
   provider: custom
-  model: opencode-go/mimo-v2.6-pro
+  model: bedrock/us.anthropic.claude-opus-5-5
 auxiliary:
   vision:
     provider: custom
