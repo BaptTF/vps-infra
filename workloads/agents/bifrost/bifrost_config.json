@@ -129,6 +129,30 @@
           "chat_completion_stream": true
         }
       }
+    },
+    "helios": {
+      "keys": [
+        {
+          "name": "helios-key-1",
+          "value": "dummy",
+          "models": ["*"],
+          "weight": 1.0
+        }
+      ],
+      "network_config": {
+        "base_url": "http://helios-llm.openclaw.svc.cluster.local:8090",
+        "allow_private_network": true,
+        "default_request_timeout_in_seconds": 300,
+        "max_retries": 0
+      },
+      "custom_provider_config": {
+        "base_provider_type": "openai",
+        "allowed_requests": {
+          "list_models": true,
+          "chat_completion": true,
+          "chat_completion_stream": true
+        }
+      }
     }
   },
   "governance": {
@@ -185,7 +209,8 @@
         "provider_configs": [
           { "provider": "gemini", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
-          { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+          { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
+          { "provider": "helios", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
         ]
       },
       {

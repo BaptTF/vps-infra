@@ -1077,7 +1077,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `vulcain` | Vulcain | same as Leo |
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same as Leo |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same as Leo, plus `helios` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Leo |
 
 The "same as Leo" keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.

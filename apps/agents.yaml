@@ -48,3 +48,9 @@ spec:
       namespace: openclaw
       jsonPointers:
       - /spec/externalName
+    - group: ""
+      kind: Service
+      name: helios-llm
+      namespace: openclaw
+      jsonPointers:
+      - /spec/externalName
