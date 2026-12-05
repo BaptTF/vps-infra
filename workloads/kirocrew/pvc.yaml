@@ -2,7 +2,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: kirocrew-home
-  namespace: openclaw
+  namespace: kirocrew
   annotations:
     k8up.io/backup: "true"
 spec:

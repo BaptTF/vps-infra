@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
 spec:
   applicationRefs:
-    - namePattern: agents
+    - namePattern: kirocrew
       images:
         - alias: kirocrew
           imageName: ghcr.io/rjullien/kirocrew-config/kirocrew

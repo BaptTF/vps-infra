@@ -505,7 +505,7 @@ To rename a host: pin the current `node-name:`, add the new name to `tls-san` on
 
 Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall setup; only apt changes.
 
-1. Silence Alertmanager except `Watchdog` (`amtool silence add 'alertname!=Watchdog' --duration=90m`), then `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`. Pods on the node's local-path volumes stay Pending until it is back (on atlas: Prometheus, Loki, vikunja, vulcain, assisted-teacher-backend, kirocrew). kured only reboots between 08:30 and 10:30.
+1. Silence Alertmanager except `Watchdog` (`amtool silence add 'alertname!=Watchdog' --duration=90m`), then `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`. Pods on the node's local-path volumes stay Pending until it is back (on atlas: Prometheus, Loki, vikunja, vulcain, assisted-teacher-backend). kured only reboots between 08:30 and 10:30.
 2. Run apt from a transient unit, `systemd-run --unit=upgrade sh -c '... > /root/upgrade.log 2>&1'`: the tailscaled upgrade cuts the Tailscale SSH session. Use `DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none` and `-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold` to keep local config (`/etc/default/grub` holds `net.ifnames=0`, which names the interface `eth0`). First `full-upgrade` on the current release, then `sed -i s/bookworm/trixie/g` on `/etc/apt/sources.list` and `/etc/apt/sources.list.d/tailscale.list`, `upgrade --without-new-pkgs`, `full-upgrade`, `autoremove --purge`, `dpkg --audit`.
 3. Before rebooting, check `find /etc -name '*.ucf-dist' -o -name '*.dpkg-dist'` and `systemctl --failed`, then reboot.
 4. After the reboot:
@@ -758,7 +758,7 @@ k8up only backs up a PVC annotated `k8up.io/backup: "true"`:
 | `immich-library` | `immich` | `/k3s` |
 | `immich-storagebox` | `immich` | `/k3s/photos` |
 | `immich-archives` | `immich` | `/k3s/archives` |
-| `hermes-lea-data`, `hermes-lya-data`, `hermes-leo-data`, `kirocrew-home` | `openclaw` | `/k3s` |
+| `hermes-lea-data`, `hermes-lya-data`, `hermes-leo-data` | `openclaw` | `/k3s` |
 | `vikunja-files` | `vikunja` | `/k3s` |
 | `vaultwarden-data` | `vaultwarden` | `/k3s` |
 | `vulcain-data` | `vulcain` | `/k3s` |

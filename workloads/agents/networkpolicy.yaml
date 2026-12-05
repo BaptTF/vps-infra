@@ -1,6 +1,5 @@
 # Nothing reaches an agent pod unless a policy below (or bifrost's own) allows it.
-# Prompt-injected agents must not drive each other's tools: kirocrew (unsandboxed
-# shell) is only reachable from its Tailscale ingress.
+# Prompt-injected agents must not drive each other's tools.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -166,29 +165,6 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: kirocrew
-spec:
-  podSelector:
-    matchLabels:
-      app: kirocrew
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: tailscale
-          podSelector:
-            matchLabels:
-              tailscale.com/parent-resource: kirocrew
-              tailscale.com/parent-resource-ns: openclaw
-      ports:
-        - protocol: TCP
-          port: 5476
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

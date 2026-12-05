@@ -6,7 +6,6 @@ resources:
   - rbac
   - nas-proxy
   - hermes
-  - kirocrew
   - bifrost
   - camofox
   - searxng
