@@ -895,6 +895,7 @@ Self-hosted [OpenBot](https://openbot.run) server (`ghcr.io/nightly-labs/openbot
 | Storage | `openbot-data` (`local-path`, 30 Gi, `/data`, k8up daily at 03:30 UTC). Keep `/data` as one unit (keyring + password + SQLite `openbot.db`). `/dev/shm` is a 1 Gi `Memory` `emptyDir` |
 | Resources | `requests: 500m / 1Gi`, `limits: 2 / 3Gi` (cgroup v2 ceiling caps concurrent turns at 2) |
 | Egress | DNS, Bifrost (`:8080`), public Internet (`443`, `80`, UDP for Signal/WebRTC/TURN) without private ranges (`openbot-egress` scoped to `app: openbot` so k8up jobs can reach the NAS) |
+| LLM | Bifrost VK `openbot` (`opencode-go`, `helios`), injected as `BIFROST_API_KEY` + `BIFROST_BASE_URL` from `openbot-secret-bifrost` (Infisical `/agents/bifrost/virtual-keys`) |
 | Sign-in | `kubectl -n openbot exec -it deploy/openbot -- openbot login` (or `openbot login --claim` / `openbot mobile-connect`) |
 
 Node setup on `atlas` (and check diff before merging Renovate bumps):
@@ -1102,6 +1103,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `vulcain` | Vulcain | same as Leo |
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
+| `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios` |
 | `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same as Leo, plus `helios` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Leo |
 

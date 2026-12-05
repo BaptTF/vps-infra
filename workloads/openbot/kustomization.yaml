@@ -4,5 +4,6 @@ namespace: openbot
 
 resources:
   - pvc.yaml
+  - infisical-secret.yaml
   - deployment.yaml
   - networkpolicy.yaml

@@ -5,6 +5,8 @@ metadata:
   namespace: openbot
   labels:
     app: openbot
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
 spec:
   revisionHistoryLimit: 2
   replicas: 1
@@ -62,6 +64,14 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
+          env:
+            - name: BIFROST_BASE_URL
+              value: "http://bifrost.openclaw.svc.cluster.local:8080/v1"
+            - name: BIFROST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openbot-secret-bifrost
+                  key: BIFROST_API_KEY
           resources:
             requests:
               cpu: 500m

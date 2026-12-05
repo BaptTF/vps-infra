@@ -241,6 +241,16 @@
         "provider_configs": [
           { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
         ]
+      },
+      {
+        "id": "openbot",
+        "name": "openbot",
+        "value": "env.BIFROST_VK_OPENBOT",
+        "is_active": true,
+        "provider_configs": [
+          { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
+          { "provider": "helios", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ]
       }
     ],
     "pricing_overrides": [
