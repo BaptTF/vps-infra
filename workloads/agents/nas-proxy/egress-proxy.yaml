@@ -68,7 +68,7 @@ spec:
         runAsGroup: 99
       containers:
         - name: haproxy
-          image: haproxy:3.0.10-alpine
+          image: haproxy:3.4.9-alpine
           args: ["-f", "/usr/local/etc/haproxy/haproxy.cfg", "-db"]
           securityContext:
             allowPrivilegeEscalation: false
