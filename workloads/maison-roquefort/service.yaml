@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: maison-roquefort
+  namespace: maison-roquefort
+  labels:
+    app: maison-roquefort
+spec:
+  selector:
+    app: maison-roquefort
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

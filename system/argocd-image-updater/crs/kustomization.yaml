@@ -19,6 +19,7 @@ resources:
   - jujudb-updater.yaml
   - hermes-lya-updater.yaml
   - kirocrew-updater.yaml
+  - maison-roquefort-updater.yaml
   - opencode-dashboard-updater.yaml
   - some-roast-updater.yaml
   - tripkit-frontend-updater.yaml

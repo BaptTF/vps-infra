@@ -120,6 +120,29 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
+  name: maison-roquefort-egress
+spec:
+  podSelector:
+    matchLabels:
+      tailscale.com/parent-resource: ha-roquefort
+      tailscale.com/parent-resource-ns: maison-roquefort
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: maison-roquefort
+          podSelector:
+            matchLabels:
+              app: maison-roquefort
+      ports:
+        - protocol: TCP
+          port: 8123
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
   name: bifrost-egress
 spec:
   podSelector:
@@ -150,7 +173,7 @@ spec:
     matchExpressions:
       - key: tailscale.com/parent-resource
         operator: In
-        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, nas-snmp, nas-proxy, appart-proxy, helios-llm]
+        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, ha-roquefort, nas-snmp, nas-proxy, appart-proxy, helios-llm]
   policyTypes:
     - Ingress
   ingress:

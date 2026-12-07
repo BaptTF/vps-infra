@@ -1,0 +1,82 @@
+# Maison Roquefort dashboard at maison.bapttf.com (repo BaptTF/maison-roquefort):
+# SvelteKit static build served by Bun with a live Home Assistant proxy (/api/ha/*).
+# Image tag bumped by ArgoCD Image Updater.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maison-roquefort
+  namespace: maison-roquefort
+  labels:
+    app: maison-roquefort
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: maison-roquefort
+  template:
+    metadata:
+      labels:
+        app: maison-roquefort
+    spec:
+      imagePullSecrets:
+        - name: ghcr-login-secret
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: maison-roquefort
+          image: ghcr.io/bapttf/maison-roquefort:sha-100057d
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: DEV_EDIT
+              value: "0"
+            - name: HA_URL
+              value: http://ha-roquefort.maison-roquefort.svc.cluster.local:8123
+            - name: HA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: maison-roquefort-ha-secret
+                  key: HA_TOKEN
+                  optional: true
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              cpu: 250m
+              memory: 192Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

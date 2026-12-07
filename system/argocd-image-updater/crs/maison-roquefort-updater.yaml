@@ -1,0 +1,19 @@
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: maison-roquefort-updater
+  namespace: argocd
+spec:
+  applicationRefs:
+    - namePattern: maison-roquefort
+      images:
+        - alias: maison-roquefort
+          imageName: ghcr.io/bapttf/maison-roquefort
+          commonUpdateSettings:
+            updateStrategy: newest-build
+            allowTags: "regexp:^sha-[0-9a-f]{7}$"
+            pullSecret: pullsecret:argocd/ai-platform-ghcr-login-secret
+  writeBackConfig:
+    method: "git:secret:argocd/argocd-image-updater-git-creds"
+    gitConfig:
+      branch: main

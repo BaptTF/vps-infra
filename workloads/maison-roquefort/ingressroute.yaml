@@ -1,0 +1,18 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: maison-roquefort
+  namespace: maison-roquefort
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`maison.bapttf.com`)
+      kind: Rule
+      middlewares:
+        - name: forwardauth-authelia
+          namespace: authelia
+      services:
+        - name: maison-roquefort
+          port: 80
+  tls: {}

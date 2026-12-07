@@ -86,6 +86,9 @@ access_control:
     - domain: alex.bapttf.com
       policy: one_factor
       subject: "group:family"
+    - domain: maison.bapttf.com
+      policy: one_factor
+      subject: "group:family"
     - domain: "*.bapttf.com"
       policy: one_factor
       subject: "group:lldap_admin"

@@ -530,6 +530,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Infrastructure dashboards | https://dashboard.bapttf.com / https://dashboard (Tailscale) | Authelia (group:family) / Tailscale tag:monitoring |
 | Camille | https://camille.bapttf.com | Public (Authelia, group:family) |
 | Alex | https://alex.bapttf.com | Public (Authelia, group:family) |
+| Maison Roquefort | https://maison.bapttf.com | Public (Authelia, group:family) |
 | Home Assistant (Roquefort) | https://ha.bapttf.com | Public (Home Assistant login) |
 | Home Assistant (Eyguians) | https://eyguians.bapttf.com | Public (Home Assistant login) |
 
@@ -568,7 +569,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `immich`, `lldap`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels through `managedNamespaceMetadata` in their Application CR: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `immich`, `lldap`, `maison-roquefort`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels through `managedNamespaceMetadata` in their Application CR: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -591,7 +592,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry) |
 
 What breaks when an image moves to non-root:
@@ -868,6 +869,14 @@ Deploy key `k3s-camille.bapttf.com` (read-only). Private key in Infisical, proje
 Alex's site, repo `BaptTF/alex-site` (SvelteKit static build served by Bun `server.ts` on 8080, with a live Home Assistant proxy under `/api/ha/*` and an Alexa Custom Skill webhook at `/api/alexa`). First page: the apartment live control dashboard, interactive 2D floor plan with presence sensors and fields of view, and installation guide (`/appartement`). Another page for Alex is a route of this site, not a new hostname.
 
 Image `ghcr.io/bapttf/alex-site`, private, built by GitHub Actions on push to `main` of the private repo `BaptTF/alex-site` and bumped by Image Updater (`sha-*` tags). The repo has the Write role in the package's Actions access. Pull secret and Image Updater credentials from Infisical `/github/b`; Home Assistant token (`HA_TOKEN`) and optional Alexa Skill ID (`ALEXA_SKILL_ID`) from Infisical `/alex-site`. Authelia allows `group:family`, except `POST /api/alexa` which verifies Amazon's RSA request signature and `ALEXA_SKILL_ID` (returns 503 if unset). Egress: DNS, Tailscale egress Service `ha-appart` (`homeassistant-appart.tail4c7c90.ts.net:8123`), and public HTTPS (443) for Amazon's certificate chain and Alexa Progressive Response API.
+
+---
+
+## Maison Roquefort (maison.bapttf.com)
+
+Dashboard domotique et inventaire IoT 2D de la maison de Roquefort, repo privé `BaptTF/maison-roquefort` (build statique SvelteKit servi par Bun `server.ts` sur 8080, proxy temps réel Home Assistant `/api/ha/*`).
+
+Image `ghcr.io/bapttf/maison-roquefort`, privée, construite par GitHub Actions sur push `main` et mise à jour par Image Updater (`sha-*`). Pull secret depuis Infisical `/github/b` ; jeton Home Assistant non-admin (`HA_TOKEN`, utilisateur `maison_roquefort` dans `system-users`) depuis Infisical `/maison-roquefort`. Protégé par Authelia (`group:family`). Egress : DNS et Service Tailscale `ha-roquefort` (`homeassistant.tail4c7c90.ts.net:8123`).
 
 ---
 
