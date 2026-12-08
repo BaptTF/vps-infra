@@ -1,9 +1,7 @@
-# Only used for R2 bucket size. Release 0.2.3 needs a user API token (it calls
-# /user/tokens/verify at start), lists accounts itself and polls every 60s.
+# Only used for R2 bucket size. The 0.5.0 image (new repo name) adds R2 bandwidth and error gauges.
 image:
-  repository: ghcr.io/lablabs/cloudflare_exporter
-  # The chart default (0.0.16) predates R2 metrics.
-  tag: "0.2.3"
+  repository: ghcr.io/lablabs/cloudflare-exporter
+  tag: "0.5.0"
   pullPolicy: IfNotPresent
 secretRef: cloudflare-exporter
 env:
