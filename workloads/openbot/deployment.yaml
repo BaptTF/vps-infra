@@ -58,7 +58,7 @@ spec:
               mountPath: /data
       containers:
         - name: openbot
-          image: ghcr.io/nightly-labs/openbot:0.86.1
+          image: ghcr.io/nightly-labs/openbot:0.87.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
