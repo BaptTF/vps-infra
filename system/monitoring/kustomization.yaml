@@ -43,7 +43,7 @@ helmCharts:
   - name: cloudflare-exporter
     repo: https://lablabs.github.io/cloudflare-exporter
     releaseName: cloudflare-exporter
-    version: 0.2.3
+    version: 0.5.0
     valuesFile: values/cloudflare-exporter.yaml
     namespace: monitoring
     # The chart only renders its ServiceMonitor when it sees this API.
