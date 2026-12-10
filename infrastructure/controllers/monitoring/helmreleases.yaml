@@ -12,6 +12,7 @@ metadata:
   namespace: monitoring
 spec:
   interval: 30m
+  timeout: 10m
   releaseName: kps
   chart:
     spec:
