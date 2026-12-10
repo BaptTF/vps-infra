@@ -26,7 +26,7 @@ spec:
         - name: ghcr-login-secret
       containers:
         - name: backend
-          image: ghcr.io/rjullien/tripkit-backend:sha-eaefabf # {"$imagepolicy": "flux-system:tripkit-backend"}
+          image: ghcr.io/rjullien/tripkit-backend:1.19.44 # {"$imagepolicy": "flux-system:tripkit-backend"}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

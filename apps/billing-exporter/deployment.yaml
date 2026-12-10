@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: billing-exporter
-          image: ghcr.io/bapttf/billing-exporter:sha-b38f764 # {"$imagepolicy": "flux-system:billing-exporter"}
+          image: ghcr.io/bapttf/billing-exporter:latest@sha256:6faaeaf707a93864d62d316c84db1a612b3bb9c4dd9e562e6c7041ebdd9cf707 # {"$imagepolicy": "flux-system:billing-exporter"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

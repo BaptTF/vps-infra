@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ai-usage-exporter
-          image: ghcr.io/bapttf/ai-usage-exporter:sha-8a54cb7 # {"$imagepolicy": "flux-system:ai-usage-exporter"}
+          image: ghcr.io/bapttf/ai-usage-exporter:latest@sha256:a3bbc1e0b4246d161e73b4b1d9e21c312332ecea2225992afbe59614d00e8205 # {"$imagepolicy": "flux-system:ai-usage-exporter"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
