@@ -77,6 +77,8 @@ metadata:
   name: archive-index
   namespace: flux-system
 spec:
+  # Suspended until archive-index CI also pushes a :latest tag alongside sha-xxxxxxx.
+  suspend: true
   imageRepositoryRef:
     name: archive-index
   interval: 5m
