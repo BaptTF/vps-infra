@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: opencode-dashboard
-          image: ghcr.io/rjullien/opencode-usage-tracker:6ad08f1 # {"$imagepolicy": "flux-system:opencode-dashboard"}
+          image: ghcr.io/rjullien/opencode-usage-tracker:main@sha256:dfb54d48c034ddab50369aa164acbf23d99a8c176a6c72223c2e4f27e1bbe58f # {"$imagepolicy": "flux-system:opencode-dashboard"}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
