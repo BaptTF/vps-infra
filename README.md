@@ -617,7 +617,7 @@ GitHub notifies Flux (`notification-controller`) on every push so `GitRepository
 | Payload URL | `https://flux-webhook.bapttf.com<status.webhookPath>` (`kubectl -n flux-system get receiver github-receiver -o jsonpath='{.status.webhookPath}'`) |
 | Content type | `application/json` |
 | Events | `push` |
-| Secret | Infisical `infrastructure`/`prod` path `/flux`, key `token` → Kubernetes Secret `flux-system/flux-webhook-token` (do not commit the value) |
+| Secret | Infisical `infrastructure`/`prod` path `/argocd`, key `webhook.github.secret` (mapped to `token`) → Kubernetes Secret `flux-system/flux-webhook-token` (do not commit the value) |
 
 Only `POST /hook/*` is public (`IngressRoute` `flux-webhook`).
 
