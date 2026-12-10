@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bot
-          image: ghcr.io/lmandrelli/some-roast-bot:0.12.0 # {"$imagepolicy": "flux-system:some-roast"}
+          image: ghcr.io/lmandrelli/some-roast-bot:0.13.0 # {"$imagepolicy": "flux-system:some-roast"}
           envFrom:
             - secretRef:
                 name: some-roast
