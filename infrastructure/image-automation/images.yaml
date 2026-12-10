@@ -58,8 +58,8 @@ spec:
     alphabetical:
       order: asc
 ---
-# Note: archive-index CI currently pushes sha-xxxxxxx only; add a :latest tag in
-# its build workflow for Flux to auto-update it via digest.
+# Note: archive-index CI currently pushes sha-xxxxxxx only; once it also pushes
+# a :latest tag, uncomment ImagePolicy/archive-index below to enable auto-updates.
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
@@ -70,24 +70,22 @@ spec:
   interval: 5m
   secretRef:
     name: ai-platform-ghcr-login-secret
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImagePolicy
-metadata:
-  name: archive-index
-  namespace: flux-system
-spec:
-  # Suspended until archive-index CI also pushes a :latest tag alongside sha-xxxxxxx.
-  suspend: true
-  imageRepositoryRef:
-    name: archive-index
-  interval: 5m
-  digestReflectionPolicy: Always
-  filterTags:
-    pattern: '^latest$'
-  policy:
-    alphabetical:
-      order: asc
+# ---
+# apiVersion: image.toolkit.fluxcd.io/v1
+# kind: ImagePolicy
+# metadata:
+#   name: archive-index
+#   namespace: flux-system
+# spec:
+#   imageRepositoryRef:
+#     name: archive-index
+#   interval: 5m
+#   digestReflectionPolicy: Always
+#   filterTags:
+#     pattern: '^latest$'
+#   policy:
+#     alphabetical:
+#       order: asc
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
