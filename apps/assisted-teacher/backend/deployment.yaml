@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: ghcr.io/rjullien/assisted-teacher/backend:992a6ad # {"$imagepolicy": "flux-system:assisted-teacher-backend"}
+          image: ghcr.io/rjullien/assisted-teacher/backend:1.13.1 # {"$imagepolicy": "flux-system:assisted-teacher-backend"}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

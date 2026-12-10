@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: bifrost
   labels:
-    app: bifrost  
+    app: bifrost
   annotations:
     secrets.infisical.com/auto-reload: "true"
 spec:
@@ -69,7 +69,7 @@ spec:
             initialDelaySeconds: 0
             periodSeconds: 30
             timeoutSeconds: 5
-            failureThreshold: 3 
+            failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /health
@@ -89,10 +89,9 @@ spec:
             - name: config-volume
               mountPath: /app/data/config.json
               subPath: config.json
-
         # Sidecar : rééquilibre dynamiquement les poids opencode-go de Bifrost
         - name: bifrost-weights
-          image: ghcr.io/rjullien/bifrost-weight-sidecar:55ea418 # {"$imagepolicy": "flux-system:bifrost-weights"}
+          image: ghcr.io/rjullien/bifrost-weight-sidecar:main@sha256:dda432230dff9bdf9ec96e4c0d130d50bdce71e3501673ba93724c3b917f5daa # {"$imagepolicy": "flux-system:bifrost-weights"}
           imagePullPolicy: Always
           securityContext:
             runAsNonRoot: true

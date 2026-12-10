@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bapttf-front
-          image: ghcr.io/bapttf/bapttf-front:sha-e80a981 # {"$imagepolicy": "flux-system:bapttf-front"}
+          image: ghcr.io/bapttf/bapttf-front:latest@sha256:eb47df41d73ed2790fbeaa86d706dd0098ff607706ecc3e415479e474a7db11e # {"$imagepolicy": "flux-system:bapttf-front"}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
