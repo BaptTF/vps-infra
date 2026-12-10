@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/alex-site:sha-d828de8

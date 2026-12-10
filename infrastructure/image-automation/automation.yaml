@@ -1,0 +1,45 @@
+# Authenticated GitRepository used exclusively by ImageUpdateAutomation to push
+# image bumps to main. The primary `flux-system` GitRepository stays unauthenticated
+# so a fresh cluster can bootstrap before Infisical is running.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: flux-system-push
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: https://github.com/BaptTF/vps-infra.git
+  ref:
+    branch: main
+  secretRef:
+    name: flux-git-creds
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: flux-system
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system-push
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        email: fluxcdbot@bapttf.com
+        name: fluxcdbot
+      messageTemplate: |-
+        build: automatic image update
+
+        {{ range $filename, $_ := .Changed.FileChanges -}}
+        - {{ $filename }}
+        {{ end -}}
+    push:
+      branch: main
+  update:
+    path: ./apps
+    strategy: Setters

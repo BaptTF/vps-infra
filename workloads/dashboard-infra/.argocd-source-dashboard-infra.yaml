@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/dashboard-infra:sha-15b1a92

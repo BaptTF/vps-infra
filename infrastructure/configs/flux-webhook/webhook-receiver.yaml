@@ -1,0 +1,60 @@
+# GitHub push webhook -> instant Flux GitRepository reconciliation.
+# Setup:
+#   1. Create secret key `token` in Infisical infrastructure/prod path /flux.
+#   2. Create a proxied Cloudflare DNS record for flux-webhook.bapttf.com.
+#   3. Get the webhook path: kubectl -n flux-system get receiver github-receiver -o jsonpath='{.status.webhookPath}'
+#   4. Configure GitHub repo webhook: https://flux-webhook.bapttf.com<webhookPath> with the same token.
+apiVersion: secrets.infisical.com/v1alpha1
+kind: InfisicalSecret
+metadata:
+  name: flux-webhook-token
+  namespace: flux-system
+spec:
+  hostAPI: https://app.infisical.com/api
+  authentication:
+    universalAuth:
+      secretsScope:
+        projectSlug: infrastructure
+        envSlug: prod
+        secretsPath: /flux
+      credentialsRef:
+        secretName: infisical-universal-auth
+        secretNamespace: infisical
+  managedKubeSecretReferences:
+    - secretName: flux-webhook-token
+      secretNamespace: flux-system
+      secretType: Opaque
+      creationPolicy: Owner
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Receiver
+metadata:
+  name: github-receiver
+  namespace: flux-system
+spec:
+  type: github
+  events:
+    - ping
+    - push
+  secretRef:
+    name: flux-webhook-token
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: GitRepository
+      name: flux-system
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: flux-webhook
+  namespace: flux-system
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`flux-webhook.bapttf.com`) && PathPrefix(`/hook/`) && Method(`POST`)
+      kind: Rule
+      services:
+        - name: webhook-receiver
+          port: 80
+  tls: {}

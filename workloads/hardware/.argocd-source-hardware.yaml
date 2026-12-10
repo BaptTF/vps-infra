@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/hardware:sha-31e1f9e

@@ -1,0 +1,17 @@
+# Tailscale egress Service to Alex's Home Assistant instance on the tailnet.
+# The Tailscale operator rewrites spec.externalName, ignored by apps/alex-site.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ha-appart
+  namespace: alex-site
+  annotations:
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+    tailscale.com/tailnet-fqdn: homeassistant-appart.tail4c7c90.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP

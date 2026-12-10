@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - agents.yaml
+  - ai-usage-exporter.yaml
+  - alex-site.yaml
+  - archive-index.yaml
+  - assisted-teacher.yaml
+  - bapttf-front.yaml
+  - billing-exporter.yaml
+  - camille.yaml
+  - dashboard-infra.yaml
+  - gowa.yaml
+  - ha.yaml
+  - ha-eyg.yaml
+  - hardware.yaml
+  - immich.yaml
+  - maison-roquefort.yaml
+  - openbot.yaml
+  - opencode-dashboard.yaml
+  - some-roast.yaml
+  - tripkit.yaml
+  - vaultwarden.yaml
+  - vikunja.yaml
+  - vulcain.yaml

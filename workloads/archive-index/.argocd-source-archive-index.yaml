@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/archive-index:sha-5d3c1bf
