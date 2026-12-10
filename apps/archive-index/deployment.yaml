@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: archive-index
-          image: ghcr.io/bapttf/archive-index:sha-5d3c1bf # {"$imagepolicy": "flux-system:archive-index"}
+          image: ghcr.io/bapttf/archive-index:latest@sha256:9fe08d4a72487767c120ddc1e94e0aeba7eae1213534fb7398effd7958c05eed # {"$imagepolicy": "flux-system:archive-index"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
