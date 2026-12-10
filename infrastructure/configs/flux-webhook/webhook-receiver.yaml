@@ -1,6 +1,5 @@
 # GitHub push webhook -> instant Flux GitRepository reconciliation.
-# Reuses existing webhook.github.secret from Infisical path /argocd and maps it
-# to key `token` expected by Flux Receiver.
+# Reads key `token` from Infisical path /fluxcd/webhook.
 apiVersion: secrets.infisical.com/v1alpha1
 kind: InfisicalSecret
 metadata:
@@ -13,7 +12,7 @@ spec:
       secretsScope:
         projectSlug: infrastructure
         envSlug: prod
-        secretsPath: /argocd
+        secretsPath: /fluxcd/webhook
       credentialsRef:
         secretName: infisical-universal-auth
         secretNamespace: infisical
@@ -22,10 +21,6 @@ spec:
       secretNamespace: flux-system
       secretType: Opaque
       creationPolicy: Owner
-      template:
-        includeAllSecrets: false
-        data:
-          token: '{{ (index . "webhook.github.secret").Value }}'
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Receiver
