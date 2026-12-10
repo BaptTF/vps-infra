@@ -1,4 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/rjullien/tripkit-backend:sha-eaefabf
-  - ghcr.io/rjullien/tripkit-frontend:sha-8a9cc86

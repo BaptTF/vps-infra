@@ -1,0 +1,221 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: traefik
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [traefik]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: traefik
+      app.kubernetes.io/instance: traefik-traefik
+      app.kubernetes.io/component: metrics
+  endpoints:
+    - port: metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: flux-system
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [flux-system]
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - source-controller
+          - kustomize-controller
+          - helm-controller
+          - notification-controller
+          - image-reflector-controller
+          - image-automation-controller
+  podMetricsEndpoints:
+    - port: http-prom
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: authelia
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [authelia]
+  selector:
+    matchLabels:
+      app: authelia
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: immich
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [immich]
+  selector:
+    matchLabels:
+      app: immich
+      component: server
+  endpoints:
+    - port: metrics-api
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: immich-microservices
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [immich]
+  selector:
+    matchLabels:
+      app: immich
+      component: microservices
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: vikunja
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [vikunja]
+  selector:
+    matchLabels:
+      app: vikunja
+  endpoints:
+    - port: http
+      path: /api/v1/metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bifrost
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [openclaw]
+  selector:
+    matchLabels:
+      app: bifrost
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+    - port: weights-metrics
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ai-usage-exporter
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [ai-usage-exporter]
+  selector:
+    matchLabels:
+      app: ai-usage-exporter
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: billing-exporter
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [billing-exporter]
+  selector:
+    matchLabels:
+      app: billing-exporter
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      interval: 1m
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hermes-leo
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [openclaw]
+  selector:
+    matchLabels:
+      app: hermes-leo
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hermes-lea
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [openclaw]
+  selector:
+    matchLabels:
+      app: hermes-lea
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: camille
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [camille]
+  selector:
+    matchLabels:
+      app: camille
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 60s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: archive-index
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [archive-index]
+  selector:
+    matchLabels:
+      app: archive-index
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      interval: 30s

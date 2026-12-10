@@ -1,0 +1,82 @@
+# Tailscale egress Services for off-cluster scrape targets (same pattern as
+# apps/agents/nas-proxy/egress-tailscale.yaml). The operator rewrites
+# spec.externalName, so ssa: IfNotPresent keeps Flux from clobbering it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ha-home
+  namespace: monitoring
+  annotations:
+    tailscale.com/tailnet-fqdn: homeassistant.tail4c7c90.ts.net
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ha-cam
+  namespace: monitoring
+  annotations:
+    tailscale.com/tailnet-fqdn: homeassistant-livebox.tail4c7c90.ts.net
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ha-eyg
+  namespace: monitoring
+  annotations:
+    tailscale.com/tailnet-fqdn: homeassistant-eyg.tail4c7c90.ts.net
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ha-appart
+  namespace: monitoring
+  annotations:
+    tailscale.com/tailnet-fqdn: homeassistant-appart.tail4c7c90.ts.net
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8123
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nas-snmp
+  namespace: monitoring
+  annotations:
+    tailscale.com/tailnet-fqdn: dsplay.tail4c7c90.ts.net
+    kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: snmp
+      port: 161
+      protocol: UDP

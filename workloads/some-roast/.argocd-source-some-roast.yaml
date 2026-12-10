@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/lmandrelli/some-roast-bot:0.12.0

@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/vulcain:sha-f66dc3b

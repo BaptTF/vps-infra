@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/bapttf-front:sha-e80a981

@@ -1,24 +1,15 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
 metadata:
   name: jujudb
-  namespace: argocd
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
-  annotations:
-      argocd.argoproj.io/manifest-generate-paths: .
+  namespace: flux-system
 spec:
-  project: default
-  source:
-    repoURL: 'https://github.com/BaptTF/vps-infra.git'
-    targetRevision: HEAD
-    path: workloads/jujudb
-  destination:
-    server: 'https://kubernetes.default.svc'
-    namespace: jujudb
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+  interval: 10m
+  retryInterval: 1m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/jujudb
+  prune: true
+  wait: true

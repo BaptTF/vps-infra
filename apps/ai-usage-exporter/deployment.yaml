@@ -1,0 +1,157 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-usage-exporter
+  namespace: ai-usage-exporter
+  labels:
+    app: ai-usage-exporter
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-usage-exporter
+  template:
+    metadata:
+      labels:
+        app: ai-usage-exporter
+    spec:
+      imagePullSecrets:
+        - name: ghcr-login-secret
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ai-usage-exporter
+          image: ghcr.io/bapttf/ai-usage-exporter:sha-8a54cb7 # {"$imagepolicy": "flux-system:ai-usage-exporter"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          ports:
+            - containerPort: 8080
+              name: http-metrics
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: POLL_INTERVAL
+              value: "1m"
+            - name: REQUEST_TIMEOUT
+              value: "15s"
+            - name: OPENCODE_GO_API_KEY_B
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret
+                  key: OPENCODE_GO_API_KEY_B
+            - name: OPENCODE_GO_API_KEY_R
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret
+                  key: OPENCODE_GO_API_KEY_R
+            - name: OPENCODE_GO_API_KEY_A
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret
+                  key: OPENCODE_GO_API_KEY_A
+            - name: OPENCODE_GO_API_KEY_N
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret
+                  key: OPENCODE_GO_API_KEY_N
+            # Devin est interroge par compte. DEVIN_API_KEY nue reste acceptee
+            # comme alias de transition de la souscription "r" ; elle est
+            # ignoree des que DEVIN_API_KEY_R existe.
+            - name: DEVIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-devin
+                  key: DEVIN_API_KEY
+                  optional: true
+            - name: DEVIN_API_KEY_B
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-devin
+                  key: DEVIN_API_KEY_B
+                  optional: true
+            - name: DEVIN_API_KEY_R
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-devin
+                  key: DEVIN_API_KEY_R
+                  optional: true
+            - name: DEVIN_ORG_ID
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-devin
+                  key: DEVIN_ORG_ID
+                  optional: true
+            - name: DEVIN_ORG_ID_B
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-devin
+                  key: DEVIN_ORG_ID_B
+                  optional: true
+            - name: DEVIN_ORG_ID_R
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-devin
+                  key: DEVIN_ORG_ID_R
+                  optional: true
+            # Cursor est interroge par compte. Pas de compte "default" et pas de
+            # CURSOR_API_KEY nue : chaque credential porte son suffixe de compte.
+            - name: CURSOR_API_KEY_R_PERSONAL
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-cursor
+                  key: CURSOR_API_KEY_R_PERSONAL
+                  optional: true
+            - name: CURSOR_API_KEY_B_PERSONAL
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-cursor
+                  key: CURSOR_API_KEY_B_PERSONAL
+                  optional: true
+            - name: CURSOR_API_KEY_B_STUDENT
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-cursor
+                  key: CURSOR_API_KEY_B_STUDENT
+                  optional: true
+            # Fallback legacy du flux de refresh r_personal uniquement.
+            - name: CURSOR_REFRESH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ai-usage-exporter-secret-cursor
+                  key: CURSOR_REFRESH_TOKEN
+                  optional: true
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http-metrics
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http-metrics
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "32Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"

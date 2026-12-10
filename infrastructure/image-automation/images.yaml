@@ -1,0 +1,441 @@
+# ImageRepository + ImagePolicy definitions for first-party apps and some-roast.
+# - SHA-built apps track their floating :latest or :main tag with
+#   digestReflectionPolicy: Always so Flux pins image:tag@sha256:... on each push.
+# - SemVer / CalVer apps track release tags directly.
+# Third-party images stay managed by Renovate (see renovate.json).
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: ai-usage-exporter
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/ai-usage-exporter
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: ai-usage-exporter
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: ai-usage-exporter
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: alex-site
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/alex-site
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: alex-site
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: alex-site
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+# Note: archive-index CI currently pushes sha-xxxxxxx only; add a :latest tag in
+# its build workflow for Flux to auto-update it via digest.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: archive-index
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/archive-index
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: archive-index
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: archive-index
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: assisted-teacher-backend
+  namespace: flux-system
+spec:
+  image: ghcr.io/rjullien/assisted-teacher/backend
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: assisted-teacher-backend
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: assisted-teacher-backend
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: assisted-teacher-frontend
+  namespace: flux-system
+spec:
+  image: ghcr.io/rjullien/assisted-teacher/frontend
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: assisted-teacher-frontend
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: assisted-teacher-frontend
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bapttf-front
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/bapttf-front
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bapttf-front
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: bapttf-front
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: bifrost-weights
+  namespace: flux-system
+spec:
+  image: ghcr.io/rjullien/bifrost-weight-sidecar
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: bifrost-weights
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: bifrost-weights
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^main$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: billing-exporter
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/billing-exporter
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: billing-exporter
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: billing-exporter
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: dashboard-infra
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/dashboard-infra
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: dashboard-infra
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: dashboard-infra
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: hardware
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/hardware
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: hardware
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: hardware
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: hermes-lya
+  namespace: flux-system
+spec:
+  image: ghcr.io/rjullien/hermes-lya-config
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: hermes-lya
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: hermes-lya
+  filterTags:
+    pattern: '^v(?P<ver>[0-9]+\.[0-9]+\.[0-9]+)$'
+    extract: '$ver'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: maison-roquefort
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/maison-roquefort
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: maison-roquefort
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: maison-roquefort
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: opencode-dashboard
+  namespace: flux-system
+spec:
+  image: ghcr.io/rjullien/opencode-usage-tracker
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: opencode-dashboard
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: opencode-dashboard
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^main$'
+  policy:
+    alphabetical:
+      order: asc
+---
+# Third-party image owned by Flux Image Automation instead of Renovate:
+# releases of lmandrelli/some-roast-bot deploy as soon as published.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: some-roast
+  namespace: flux-system
+spec:
+  image: ghcr.io/lmandrelli/some-roast-bot
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: some-roast
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: some-roast
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: tripkit-backend
+  namespace: flux-system
+spec:
+  image: ghcr.io/rjullien/tripkit-backend
+  interval: 5m
+  secretRef:
+    name: tripkit-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: tripkit-backend
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: tripkit-backend
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: tripkit-frontend
+  namespace: flux-system
+spec:
+  image: ghcr.io/rjullien/tripkit-frontend
+  interval: 5m
+  secretRef:
+    name: tripkit-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: tripkit-frontend
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: tripkit-frontend
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: vulcain
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/vulcain
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: vulcain
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: vulcain
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc

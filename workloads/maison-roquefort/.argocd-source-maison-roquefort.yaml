@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/maison-roquefort:sha-7f27b54

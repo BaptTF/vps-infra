@@ -3,25 +3,25 @@
   "extends": ["config:recommended"],
   "enabledManagers": [
     "kustomize",
-    "argocd",
+    "flux",
     "kubernetes",
     "helm-values",
     "custom.regex"
   ],
-  "argocd": {
-    "managerFilePatterns": ["/apps/.+\\.yaml$/"]
+  "flux": {
+    "managerFilePatterns": ["/(^|/)(clusters|infrastructure|apps)/.+\\.ya?ml$/"]
   },
   "kubernetes": {
-    "managerFilePatterns": ["/(^|/)(system|workloads)/.+\\.ya?ml$/"]
+    "managerFilePatterns": ["/(^|/)(infrastructure|apps)/.+\\.ya?ml$/"]
   },
   "helm-values": {
-    "managerFilePatterns": ["/(^|/)(system|workloads)/.+/values\\.ya?ml$/"]
+    "managerFilePatterns": ["/(^|/)(infrastructure|apps)/.+/values(/.*)?\\.ya?ml$/"]
   },
   "customManagers": [
     {
       "customType": "regex",
       "description": "Full image:repo:tag strings in Helm values (e.g. Velero plugins)",
-      "managerFilePatterns": ["/(^|/)(system|workloads)/.+/values\\.ya?ml$/"],
+      "managerFilePatterns": ["/(^|/)(infrastructure|apps)/.+/values(/.*)?\\.ya?ml$/"],
       "matchStrings": [
         "\\simage:\\s*[\"']?(?<depName>[^\\s\"'@]+)\\:(?<currentValue>[^\\s\"'@]+)[\"']?"
       ],
@@ -30,7 +30,7 @@
     {
       "customType": "regex",
       "description": "CloudNativePG Cluster imageName (not covered by kubernetes manager)",
-      "managerFilePatterns": ["/(^|/)(system|workloads)/.+\\.ya?ml$/"],
+      "managerFilePatterns": ["/(^|/)(infrastructure|apps)/.+\\.ya?ml$/"],
       "matchStrings": [
         "imageName:\\s*[\"']?(?<depName>[^\\s\"'@]+):(?<currentValue>[^\\s\"'@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?[\"']?"
       ],
@@ -41,7 +41,7 @@
     {
       "customType": "regex",
       "description": "Remote manifests pinned to a GitHub release in kustomization resources",
-      "managerFilePatterns": ["/(^|/)(system|workloads)/.+/kustomization\\.ya?ml$/"],
+      "managerFilePatterns": ["/(^|/)(infrastructure|apps)/.+/kustomization\\.ya?ml$/"],
       "matchStrings": [
         "https://raw\\.githubusercontent\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/(?<currentValue>v\\d[^/\\s]*)/",
         "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>v\\d[^/\\s]*)/"
@@ -50,9 +50,7 @@
     }
   ],
   "ignorePaths": [
-    "argocd-bootstrap.yaml",
-    "disable-apps/**",
-    "**/.argocd-source-*"
+    "disable-apps/**"
   ],
   "semanticCommits": "enabled",
   "semanticCommitType": "build",
@@ -66,7 +64,7 @@
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
-      "description": "First-party images: owned by ArgoCD Image Updater (direct commits to main)",
+      "description": "First-party images: owned by Flux Image Automation (direct commits to main)",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "/^ghcr\\.io\\/bapttf\\//",
@@ -125,7 +123,7 @@
       "description": "Label major updates for manual review",
       "matchManagers": [
         "kustomize",
-        "argocd",
+        "flux",
         "kubernetes",
         "helm-values",
         "custom.regex"

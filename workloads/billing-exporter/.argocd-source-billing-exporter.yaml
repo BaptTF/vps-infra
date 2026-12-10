@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/billing-exporter:sha-b38f764

@@ -1,6 +1,6 @@
 # VPS Infrastructure Setup
 
-GitOps infrastructure on k3s with ArgoCD.
+GitOps infrastructure on k3s with FluxCD.
 
 ## Manual Security Patch for Copy fail
 
@@ -242,21 +242,22 @@ chown $USER:$USER ~/.kube/config
 kubectl config set-cluster default --server=https://zeus:6443 --tls-server-name=zeus
 ```
 
-### Step 3: Deploy ArgoCD
-
-> **Note:** The `argocd-bootstrap.yaml` file is pre-rendered to keep dependencies off the server. To regenerate it locally after a config change, run: `kustomize build --enable-helm system/argocd/ > argocd-bootstrap.yaml`
+### Step 3: Deploy FluxCD
 
 ```bash
-kubectl apply --server-side --force-conflicts -f https://raw.githubusercontent.com/BaptTF/vps-infra/refs/heads/main/argocd-bootstrap.yaml
+kubectl apply --server-side --force-conflicts -f https://raw.githubusercontent.com/BaptTF/vps-infra/refs/heads/main/clusters/k3s/flux-system/gotk-components.yaml
+kubectl -n flux-system wait --for=condition=Available deployment \
+  source-controller kustomize-controller helm-controller notification-controller \
+  image-reflector-controller image-automation-controller --timeout=180s
 ```
 
-### Step 4: Deploy the GitOps apps
+### Step 4: Deploy the GitOps sync
 
 ```bash
-kubectl apply -f https://raw.githubusercontent.com/BaptTF/vps-infra/refs/heads/main/root-app.yaml
+kubectl apply --server-side --force-conflicts -f https://raw.githubusercontent.com/BaptTF/vps-infra/refs/heads/main/clusters/k3s/flux-system/gotk-sync.yaml
 
-# Get ArgoCD password
-kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+# Check reconciliation status
+kubectl get kustomizations,helmreleases -A
 ```
 
 ### Step 5: Install kubeseal (for SealedSecrets)
@@ -285,7 +286,7 @@ kubectl create secret generic infisical-universal-auth \
   --namespace infisical \
   --from-literal=clientId="$CLIENT_ID" \
   --from-literal=clientSecret="$CLIENT_SECRET" \
-  --dry-run=client -o yaml | kubeseal --format yaml --cert pub-cert.pem > system/infisical/00-infisical-auth-secret.yaml && git add system/infisical/00-infisical-auth-secret.yaml && \
+  --dry-run=client -o yaml | kubeseal --format yaml --cert pub-cert.pem > infrastructure/configs/infisical/00-infisical-auth-secret.yaml && git add infrastructure/configs/infisical/00-infisical-auth-secret.yaml && \
   git commit -m "chore: create infisical univ auth"
 ```
 
@@ -492,7 +493,7 @@ The cluster uses the default Kubernetes scheduler with correctly-sized resource 
 
 | Host | k3s node name | Role | vCPU | RAM | Allocatable | OS | Typical workloads |
 |------|---------------|------|------|-----|-------------|-----|-------------------|
-| `zeus` (Hetzner VPS) | `debian-16gb-hel1-2` | control-plane | 8 | 15Gi | ~12Gi | Debian 13 | ArgoCD, CNPG, Traefik, cert-manager, agents, critical stateful services |
+| `zeus` (Hetzner VPS) | `debian-16gb-hel1-2` | control-plane | 8 | 15Gi | ~12Gi | Debian 13 | FluxCD, CNPG, Traefik, cert-manager, agents, critical stateful services |
 | `atlas` (Contabo VPS) | `vmi2735515.contaboserver.net` | worker | 6 | 12Gi | ~11Gi | Debian 13 | Prometheus, Loki, overflow workloads |
 
 ### Node names
@@ -519,7 +520,6 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 
 | Service | URL | Access |
 |---------|-----|--------|
-| ArgoCD | https://argocd (Tailscale) | Tailscale VPN |
 | Prometheus (1 year, application metrics) | https://prometheus-longterm (Tailscale) | Tailscale VPN |
 | Prometheus | https://prometheus (Tailscale) | Tailscale VPN |
 | Alertmanager | https://alertmanager (Tailscale) | Tailscale VPN |
@@ -541,7 +541,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 
 Public hostnames are proxied by Cloudflare. The origin (Traefik on 80/443 of both nodes) only answers a proxied hostname when the client presents the Cloudflare [Authenticated Origin Pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/global/) certificate, so the node IPs cannot be used to skip Cloudflare.
 
-- The `default` TLSOption (`system/traefik/values.yaml`) requires a client certificate signed by the CA in `system/traefik/cloudflare-origin-pull-ca.yaml` (public, expires 2029-11-01). Every IngressRoute with `tls: {}` gets it.
+- The `default` TLSOption (`infrastructure/controllers/traefik/values.yaml`) requires a client certificate signed by the CA in `infrastructure/configs/traefik/cloudflare-origin-pull-ca.yaml` (public, expires 2029-11-01). Every IngressRoute with `tls: {}` gets it.
 - `immich.bapttf.com` and `drive.bapttf.com` are DNS-only (grey cloud, A records on both node IPs): the Cloudflare free plan rejects their large uploads. Their IngressRoutes select the `direct` TLSOption, without client certificate.
 - Traefik answers `421 Misdirected Request` when the SNI is `immich` or `drive` and the `Host` header is another hostname, so the direct hostnames cannot front for the others.
 
@@ -570,7 +570,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels through `managedNamespaceMetadata` in their Application CR: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -608,22 +608,20 @@ Images that must start as root run in a user namespace (`hostUsers: false`): uid
 
 ---
 
-## Webhook GitHub → ArgoCD
+## Webhook GitHub → FluxCD
 
-GitHub notifies ArgoCD on every push so apps refresh without waiting for the ~25 min reconciliation poll.
+GitHub notifies Flux (`notification-controller`) on every push so `GitRepository/flux-system` reconciles immediately without waiting for the 5-minute poll (`infrastructure/configs/flux-webhook/webhook-receiver.yaml`).
 
 | Setting | Value |
 |---------|-------|
-| Payload URL | `https://argocd.bapttf.com/api/webhook` |
+| Payload URL | `https://flux-webhook.bapttf.com<status.webhookPath>` (`kubectl -n flux-system get receiver github-receiver -o jsonpath='{.status.webhookPath}'`) |
 | Content type | `application/json` |
 | Events | `push` |
-| Secret | Infisical `infrastructure`/`prod` path `/argocd`, key `webhook.github.secret` → Kubernetes Secret `argocd-secret` (do not commit the value) |
+| Secret | Infisical `infrastructure`/`prod` path `/flux`, key `token` → Kubernetes Secret `flux-system/flux-webhook-token` (do not commit the value) |
 
-Only `POST /api/webhook` is public (`IngressRoute` `argocd-server-webhook`). The UI and the rest of the API stay on Tailscale (`https://argocd`).
+Only `POST /hook/*` is public (`IngressRoute` `flux-webhook`).
 
-**Recommended:** confirm `webhook.github.secret` exists in Infisical `/argocd` and matches the GitHub webhook secret. Without it, ArgoCD cannot verify deliveries.
-
-**Test:** GitHub → repo Settings → Webhooks → Recent Deliveries. A good push shows HTTP 200 from ArgoCD.
+**Test:** GitHub → repo Settings → Webhooks → Recent Deliveries. A good push shows HTTP 200 from Flux.
 
 ---
 
@@ -633,17 +631,17 @@ Roquefort is published like Eyguians. Traefik reaches `homeassistant.tail4c7c90.
 
 `ha.bapttf.com` is already covered by the wildcard DNS record and the wildcard certificate. The instance `external_url` is still `https://harjullien.duckdns.org`. Set it to `https://ha.bapttf.com` under Settings, System, Network. `harjullien.duckdns.org` answers directly on the Roquefort public IP, without Cloudflare, until that name and the Livebox forward are removed.
 
-Home Assistant cannot ban brute force here: every request reaches it from the Tailscale egress proxy, so a ban would lock out everyone (`login_attempts_threshold: -1`). Prometheus watches instead. A second IngressRoute, `login`, sends `/auth/login_flow` through its own Traefik router in `ha` and `ha-eyg`. A wrong password still answers HTTP 200, so the `sre-homeassistant` rules count POSTs: `HomeAssistantLoginBurst` above 20 in 15 minutes (critical), `HomeAssistantLoginSustained` above 60 in 6 hours (warning). A normal login is 2 or 3 POSTs. Rule tests: `system/monitoring/tests/sre-homeassistant.test.yaml`.
+Home Assistant cannot ban brute force here: every request reaches it from the Tailscale egress proxy, so a ban would lock out everyone (`login_attempts_threshold: -1`). Prometheus watches instead. A second IngressRoute, `login`, sends `/auth/login_flow` through its own Traefik router in `ha` and `ha-eyg`. A wrong password still answers HTTP 200, so the `sre-homeassistant` rules count POSTs: `HomeAssistantLoginBurst` above 20 in 15 minutes (critical), `HomeAssistantLoginSustained` above 60 in 6 hours (warning). A normal login is 2 or 3 POSTs. Rule tests: `infrastructure/configs/monitoring/tests/sre-homeassistant.test.yaml`.
 
 ---
 
 ## DNS (CoreDNS)
 
-CoreDNS is a k3s AddOn, not an Argo CD app: k3s writes `/var/lib/rancher/k3s/server/manifests/coredns.yaml` on every start and rewrites it, so that file cannot be edited. `apps/coredns.yaml` therefore applies a **partial Deployment** with `ServerSideApply`, which claims `spec.replicas: 2` only and leaves the rest (image, Corefile, probes, securityContext) to k3s.
+CoreDNS is a k3s AddOn, not a Flux app: k3s writes `/var/lib/rancher/k3s/server/manifests/coredns.yaml` on every start and rewrites it, so that file cannot be edited. `infrastructure/configs/coredns/deployment.yaml` therefore applies a **partial Deployment** with `kustomize.toolkit.fluxcd.io/ssa: Merge`, which claims `spec.replicas: 2` only and leaves the rest (image, Corefile, probes, securityContext) to k3s.
 
-The packaged `topologySpreadConstraints` (`maxSkew: 1`, `DoNotSchedule` on `kubernetes.io/hostname`) put one replica on each VPS, so no lookup has to cross Tailscale (~50 ms per query, times the `ndots:5` search list). kube-proxy picks a ClusterIP endpoint at random, so `system/coredns/service.yaml` also claims `spec.trafficDistribution: PreferSameNode` on the `kube-dns` Service, again with `ServerSideApply`. kube-proxy then prefers the endpoint on the caller's node and falls back to any endpoint when there is none, so DNS keeps answering while a CoreDNS pod is rescheduled. Do not use `PreferClose`: it is deprecated in 1.36 and zone-based, and these nodes carry no `topology.kubernetes.io/zone`, so it changes nothing.
+The packaged `topologySpreadConstraints` (`maxSkew: 1`, `DoNotSchedule` on `kubernetes.io/hostname`) put one replica on each VPS, so no lookup has to cross Tailscale (~50 ms per query, times the `ndots:5` search list). kube-proxy picks a ClusterIP endpoint at random, so `infrastructure/configs/coredns/service.yaml` also claims `spec.trafficDistribution: PreferSameNode` on the `kube-dns` Service, again with `ssa: Merge`. kube-proxy then prefers the endpoint on the caller's node and falls back to any endpoint when there is none, so DNS keeps answering while a CoreDNS pod is rescheduled. Do not use `PreferClose`: it is deprecated in 1.36 and zone-based, and these nodes carry no `topology.kubernetes.io/zone`, so it changes nothing.
 
-The packaged manifest does not set `spec.replicas` (it is absent from the `objectset.rio.cattle.io/applied` annotation), so a k3s restart does not touch it. The Application keeps two replicas if someone scales CoreDNS by hand or the Deployment is recreated with the default of one. The Application has no finalizer and its resource carries `Prune=false,Delete=false`: deleting the app cannot delete CoreDNS.
+The packaged manifest does not set `spec.replicas` (it is absent from the `objectset.rio.cattle.io/applied` annotation), so a k3s restart does not touch it. Flux keeps two replicas if someone scales CoreDNS by hand or the Deployment is recreated with the default of one. Both resources carry `kustomize.toolkit.fluxcd.io/prune: disabled`: pruning cannot delete CoreDNS.
 
 Lookups take 1-3 ms (8-15 ms for a name never resolved before). CoreDNS caches the `ndots:5` search-list queries for 30 s, so lowering `ndots` is not needed.
 

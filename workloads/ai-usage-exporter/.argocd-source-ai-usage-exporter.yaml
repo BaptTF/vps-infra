@@ -1,3 +1,0 @@
-kustomize:
-  images:
-  - ghcr.io/bapttf/ai-usage-exporter:sha-8a54cb7
