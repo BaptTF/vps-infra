@@ -16,6 +16,7 @@ resources:
   - dashboard-infra-updater.yaml
   - assisted-teacher-updater.yaml
   - bifrost-updater.yaml
+  - hardware-updater.yaml
   - jujudb-updater.yaml
   - hermes-lya-updater.yaml
   - kirocrew-updater.yaml

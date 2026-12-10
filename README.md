@@ -531,6 +531,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Camille | https://camille.bapttf.com | Public (Authelia, group:family) |
 | Alex | https://alex.bapttf.com | Public (Authelia, group:family) |
 | Maison Roquefort | https://maison.bapttf.com | Public (Authelia, group:family) |
+| Hardware | https://hardware.bapttf.com | Public (Authelia, group:family) |
 | Home Assistant (Roquefort) | https://ha.bapttf.com | Public (Home Assistant login) |
 | Home Assistant (Eyguians) | https://eyguians.bapttf.com | Public (Home Assistant login) |
 
@@ -569,7 +570,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `immich`, `lldap`, `maison-roquefort`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels through `managedNamespaceMetadata` in their Application CR: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels through `managedNamespaceMetadata` in their Application CR: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -592,7 +593,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry) |
 
 What breaks when an image moves to non-root:
@@ -877,6 +878,14 @@ Image `ghcr.io/bapttf/alex-site`, private, built by GitHub Actions on push to `m
 Dashboard domotique et inventaire IoT 2D de la maison de Roquefort, repo privé `BaptTF/maison-roquefort` (build statique SvelteKit servi par Bun `server.ts` sur 8080, proxy temps réel Home Assistant `/api/ha/*`).
 
 Image `ghcr.io/bapttf/maison-roquefort`, privée, construite par GitHub Actions sur push `main` et mise à jour par Image Updater (`sha-*`). Pull secret depuis Infisical `/github/b` ; jeton Home Assistant non-admin (`HA_TOKEN`, utilisateur `maison_roquefort` dans `system-users`) depuis Infisical `/maison-roquefort`. Protégé par Authelia (`group:family`). Egress : DNS et Service Tailscale `ha-roquefort` (`homeassistant.tail4c7c90.ts.net:8123`).
+
+---
+
+## Hardware (hardware.bapttf.com)
+
+Site statique de documentation, listes d'achats et guides de montage pour les projets hardware et domotique DIY, repo privé `BaptTF/hardware` (SvelteKit statique servi par `static-web-server` sur 8080).
+
+Image `ghcr.io/bapttf/hardware`, privée, construite par GitHub Actions sur push `main` et mise à jour par Image Updater (`sha-*`). Pull secret depuis Infisical `/github/b`. Protégé par Authelia (`group:family`). NetworkPolicy : ingress depuis Traefik uniquement, aucun egress.
 
 ---
 
