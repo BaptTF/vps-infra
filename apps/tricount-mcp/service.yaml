@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tricount-mcp
+  namespace: tricount-mcp
+  labels:
+    app: tricount-mcp
+spec:
+  selector:
+    app: tricount-mcp
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
