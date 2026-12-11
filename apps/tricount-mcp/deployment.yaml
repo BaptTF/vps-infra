@@ -5,6 +5,8 @@ metadata:
   namespace: tricount-mcp
   labels:
     app: tricount-mcp
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
 spec:
   revisionHistoryLimit: 2
   replicas: 1
@@ -35,6 +37,10 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+          envFrom:
+            # One TRICOUNT_<ALIAS> key per tricount in Infisical /tricount-mcp.
+            - secretRef:
+                name: tricount-mcp-secret
           env:
             # PORT switches the server to streamable HTTP on /mcp. HOME holds the anonymous device session.
             - name: PORT
