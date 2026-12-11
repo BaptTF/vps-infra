@@ -30,3 +30,17 @@ patches:
           limits:
             cpu: 500m
             memory: 256Mi
+  # Reprend les champs encore co-possédés par ArgoCD depuis la migration (conteneurs renommés non retirés).
+  - target:
+      kind: Deployment
+      name: "(kustomize-controller|helm-controller)"
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --override-manager=argocd-controller
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --override-manager=argocd-application-controller
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --override-manager=argocd-server
