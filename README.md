@@ -1120,7 +1120,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios` |
-| `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
+| `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
 | `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same as Leo, plus `helios` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Leo |
 
