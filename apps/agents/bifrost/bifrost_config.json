@@ -10,6 +10,17 @@
       "azure_deepseek": false
     }
   },
+  "mcp": {
+    "client_configs": [
+      {
+        "name": "tricount",
+        "connection_type": "http",
+        "connection_string": "http://tricount-mcp.tricount-mcp.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["connect_tricount", "get_tricount_summary", "list_expenses", "get_member_detail"]
+      }
+    ]
+  },
   "providers": {
     "bedrock": {
       "keys": [
@@ -250,6 +261,19 @@
         "provider_configs": [
           { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "helios", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ]
+      },
+      {
+        "id": "grokbot-tricount",
+        "name": "grokbot-tricount",
+        "value": "env.BIFROST_VK_GROKBOT_TRICOUNT",
+        "is_active": true,
+        "provider_configs": [],
+        "mcp_configs": [
+          {
+            "mcp_client_name": "tricount",
+            "tools_to_execute": ["connect_tricount", "get_tricount_summary", "list_expenses", "get_member_detail"]
+          }
         ]
       }
     ],
