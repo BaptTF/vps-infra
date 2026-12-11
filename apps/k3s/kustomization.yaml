@@ -19,6 +19,7 @@ resources:
   - openbot.yaml
   - opencode-dashboard.yaml
   - some-roast.yaml
+  - tricount-mcp.yaml
   - tripkit.yaml
   - vaultwarden.yaml
   - vikunja.yaml
