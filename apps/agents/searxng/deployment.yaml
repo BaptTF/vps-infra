@@ -68,7 +68,7 @@ spec:
               memory: 32Mi
       containers:
         - name: searxng
-          image: searxng/searxng:2026.9.11-ffe96f8a6
+          image: searxng/searxng:2026.12.6-fb4f59582
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
