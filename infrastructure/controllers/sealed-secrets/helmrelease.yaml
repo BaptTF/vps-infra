@@ -12,7 +12,7 @@ spec:
   chart:
     spec:
       chart: sealed-secrets
-      version: 2.22.0
+      version: 2.5.19
       sourceRef:
         kind: HelmRepository
         name: bitnami
