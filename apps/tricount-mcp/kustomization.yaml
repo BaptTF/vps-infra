@@ -5,7 +5,6 @@ namespace: tricount-mcp
 
 resources:
   - namespace.yaml
-  - infisical-secret.yaml
   - deployment.yaml
   - service.yaml
   - networkpolicy.yaml
