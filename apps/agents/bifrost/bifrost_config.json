@@ -222,6 +222,12 @@
           { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "helios", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ],
+        "mcp_configs": [
+          {
+            "mcp_client_name": "tricount",
+            "tools_to_execute": ["connect_tricount", "list_tricounts", "get_tricount_summary", "list_expenses", "get_member_detail"]
+          }
         ]
       },
       {
