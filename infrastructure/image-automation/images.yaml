@@ -366,6 +366,31 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
+  name: tricount-mcp
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/tricount-mcp
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: tricount-mcp
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: tricount-mcp
+  interval: 5m
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
   name: tripkit-backend
   namespace: flux-system
 spec:
