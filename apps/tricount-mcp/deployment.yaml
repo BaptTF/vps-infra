@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: tricount-mcp
-          image: ghcr.io/bapttf/tricount-mcp:latest # {"$imagepolicy": "flux-system:tricount-mcp"}
+          image: ghcr.io/bapttf/tricount-mcp:latest@sha256:0fb5cdda8ee8cb18b0bca209ecb0708504521cdb3c934773b8eb0b1bc8528972 # {"$imagepolicy": "flux-system:tricount-mcp"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
