@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tricount-mcp
+  namespace: tricount-mcp
+  labels:
+    app: tricount-mcp
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tricount-mcp
+  template:
+    metadata:
+      labels:
+        app: tricount-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tricount-mcp
+          image: ghcr.io/bapttf/tricount-mcp:latest # {"$imagepolicy": "flux-system:tricount-mcp"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            # PORT switches the server to streamable HTTP on /mcp. HOME holds the anonymous device session.
+            - name: PORT
+              value: "8080"
+            - name: HOME
+              value: /data
+            - name: TRICOUNT_DEFAULT
+              valueFrom:
+                secretKeyRef:
+                  name: tricount-mcp-secret
+                  key: TRICOUNT_DEFAULT
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
