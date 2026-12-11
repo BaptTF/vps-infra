@@ -30,6 +30,8 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
+  driftDetection:
+    mode: enabled
   valuesFrom:
     - kind: ConfigMap
       name: tailscale-values

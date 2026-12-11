@@ -31,6 +31,8 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
+  driftDetection:
+    mode: enabled
   valuesFrom:
     - kind: ConfigMap
       name: kps-values
@@ -61,6 +63,8 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
+  driftDetection:
+    mode: enabled
   valuesFrom:
     - kind: ConfigMap
       name: loki-values
@@ -91,6 +95,8 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
+  driftDetection:
+    mode: enabled
   valuesFrom:
     - kind: ConfigMap
       name: alloy-values
@@ -121,6 +127,8 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
+  driftDetection:
+    mode: enabled
   valuesFrom:
     - kind: ConfigMap
       name: cloudflare-exporter-values
