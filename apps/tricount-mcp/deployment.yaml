@@ -5,8 +5,6 @@ metadata:
   namespace: tricount-mcp
   labels:
     app: tricount-mcp
-  annotations:
-    secrets.infisical.com/auto-reload: "true"
 spec:
   revisionHistoryLimit: 2
   replicas: 1
@@ -43,11 +41,6 @@ spec:
               value: "8080"
             - name: HOME
               value: /data
-            - name: TRICOUNT_DEFAULT
-              valueFrom:
-                secretKeyRef:
-                  name: tricount-mcp-secret
-                  key: TRICOUNT_DEFAULT
           volumeMounts:
             - name: data
               mountPath: /data
