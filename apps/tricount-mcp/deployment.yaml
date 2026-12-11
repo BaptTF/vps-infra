@@ -19,6 +19,8 @@ spec:
         app: tricount-mcp
     spec:
       automountServiceAccountToken: false
+      # The Service-link env vars (TRICOUNT_MCP_PORT_*, ...) would be read as TRICOUNT_<ALIAS> tricounts.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
