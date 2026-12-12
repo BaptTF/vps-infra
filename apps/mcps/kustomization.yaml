@@ -5,6 +5,7 @@ namespace: mcps
 resources:
   - namespace.yaml
   - networkpolicy.yaml
+  - brave
   - immich-baptiste
   - immich-famille
   - kubernetes

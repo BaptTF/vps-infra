@@ -72,7 +72,7 @@
         "connection_type": "http",
         "connection_string": "http://prometheus.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"]
       },
       {
         "name": "loki",
@@ -108,6 +108,21 @@
         "connection_type": "http",
         "connection_string": "http://immich-famille.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "brave",
+        "connection_type": "http",
+        "connection_string": "http://brave.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "github_baptiste",
+        "connection_type": "http",
+        "connection_string": "https://api.githubcopilot.com/mcp/readonly",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.GITHUB_MCP_AUTH_BAPTISTE" },
         "tools_to_execute": ["*"]
       }
     ]
@@ -283,10 +298,11 @@
             "tools_to_execute": ["homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items"]
           },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "prometheus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
         ]
       },
@@ -316,10 +332,11 @@
             "tools_to_execute": ["homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items"]
           },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "prometheus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
         ]
       },
@@ -336,7 +353,8 @@
         "mcp_configs": [
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -352,7 +370,8 @@
         "mcp_configs": [
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -382,12 +401,14 @@
           },
           { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "prometheus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_baptiste", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "github_baptiste", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -403,7 +424,8 @@
         "mcp_configs": [
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
         ]
       },
       {
