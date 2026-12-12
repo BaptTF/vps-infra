@@ -518,6 +518,18 @@
             "tools_to_execute": ["connect_tricount", "list_tricounts", "get_tricount_summary", "list_expenses", "get_member_detail"]
           }
         ]
+      },
+      {
+        "id": "grokbot-sre",
+        "name": "grokbot-sre",
+        "value": "env.BIFROST_VK_GROKBOT_SRE",
+        "is_active": true,
+        "provider_configs": [],
+        "mcp_configs": [
+          { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
+          { "mcp_client_name": "loki", "tools_to_execute": ["*"] }
+        ]
       }
     ],
     "pricing_overrides": [
