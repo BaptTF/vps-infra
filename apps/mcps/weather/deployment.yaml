@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: weather
-          image: ghcr.io/cmer81/open-meteo-mcp:2.5.7
+          image: ghcr.io/cmer81/open-meteo-mcp:2.5.8
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
