@@ -19,6 +19,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       securityContext:
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       initContainers:
@@ -149,7 +150,7 @@ spec:
         - name: ssh-keys
           secret:
             secretName: ssh-ha-secret
-            defaultMode: 0400
+            defaultMode: 0440
             items:
               - key: id_ed25519
                 path: id_ed25519
