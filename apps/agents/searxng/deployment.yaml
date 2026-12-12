@@ -76,6 +76,8 @@ spec:
           env:
             - name: SEARXNG_BASE_URL
               value: "http://searxng.openclaw.svc.cluster.local:8080"
+            - name: SEARXNG_CONTACT_URL
+              value: "https://bapttf.com"
             - name: SEARXNG_SECRET
               valueFrom:
                 secretKeyRef:
