@@ -71,27 +71,32 @@ spec:
       containers:
         - name: talos-cdp
           image: ghcr.io/andrielson/chrome-devtools-mcp-proxy:v0.2.0
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              node /config/cdp-bridge.mjs &
+              exec /usr/local/bin/docker-entrypoint.sh
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
           env:
             - name: MCP_PROXY_ARGS
-              value: "--host=0.0.0.0 --port=8080 --stateless --pass-environment"
+              value: "--host=0.0.0.0 --port=8080 --stateless"
             - name: CHROME_DEVTOOLS_MCP_ARGS
-              value: "--browser-url=https://talos.tail4c7c90.ts.net --no-usage-statistics --no-performance-crux"
-            - name: NODE_USE_ENV_PROXY
-              value: "1"
-            - name: HTTPS_PROXY
-              value: "http://127.0.0.1:1056"
-            - name: HTTP_PROXY
-              value: "http://127.0.0.1:1056"
-            - name: NO_PROXY
-              value: "localhost,127.0.0.1"
+              value: "--browser-url=http://127.0.0.1:9222 --no-usage-statistics --no-performance-crux"
+            - name: CDP_TARGET_HOST
+              value: talos.tail4c7c90.ts.net
+            - name: TAILSCALE_PROXY_PORT
+              value: "1056"
           ports:
             - name: http
               containerPort: 8080
               protocol: TCP
+          volumeMounts:
+            - name: bridge
+              mountPath: /config
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /status
@@ -112,6 +117,9 @@ spec:
               cpu: 300m
               memory: 256Mi
       volumes:
+        - name: bridge
+          configMap:
+            name: talos-cdp-bridge
         - name: tailscale-state
           emptyDir:
             sizeLimit: 16Mi

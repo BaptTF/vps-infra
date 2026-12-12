@@ -5,3 +5,8 @@ resources:
   - deployment.yaml
   - service.yaml
   - networkpolicy.yaml
+
+configMapGenerator:
+  - name: talos-cdp-bridge
+    files:
+      - cdp-bridge.mjs
