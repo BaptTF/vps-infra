@@ -39,7 +39,7 @@ spec:
               containerPort: 8080
               protocol: TCP
           envFrom:
-            # One TRICOUNT_<ALIAS> key per tricount in Infisical /tricount-mcp.
+            # One TRICOUNT_<ALIAS> key per tricount in Infisical /mcps/tricount.
             - secretRef:
                 name: tricount-secret
           env:

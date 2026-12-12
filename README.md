@@ -1170,7 +1170,7 @@ The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. 
 
 | Server | Infisical | Additional egress |
 |---|---|---|
-| `tricount` | `/tricount-mcp`, one `TRICOUNT_<ALIAS>` per Tricount | Public IPv4 HTTPS |
+| `tricount` | `/mcps/tricount`, one `TRICOUNT_<ALIAS>` per Tricount | Public IPv4 HTTPS |
 | `brave` | `/mcps/brave` (`BRAVE_API_KEY`) | Public IPv4 HTTPS (Brave Search API) |
 | `kubernetes` | none (SA `kubernetes-mcp` bound to `agents-readonly`) | Kubernetes API server (`100.127.213.54:6443`, `10.43.0.1:443`) |
 | `prometheus` | none | `monitoring` Prometheus (`9090`) |
