@@ -80,6 +80,8 @@ spec:
               value: "--host=0.0.0.0 --port=8080 --stateless"
             - name: CHROME_DEVTOOLS_MCP_ARGS
               value: "--browser-url=https://talos.tail4c7c90.ts.net --no-usage-statistics"
+            - name: NODE_USE_ENV_PROXY
+              value: "1"
             - name: HTTPS_PROXY
               value: "http://127.0.0.1:1056"
             - name: HTTP_PROXY
