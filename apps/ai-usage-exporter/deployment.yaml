@@ -56,11 +56,6 @@ spec:
                 secretKeyRef:
                   name: ai-usage-exporter-secret
                   key: OPENCODE_GO_API_KEY_R
-            - name: OPENCODE_GO_API_KEY_A
-              valueFrom:
-                secretKeyRef:
-                  name: ai-usage-exporter-secret
-                  key: OPENCODE_GO_API_KEY_A
             - name: OPENCODE_GO_API_KEY_N
               valueFrom:
                 secretKeyRef:

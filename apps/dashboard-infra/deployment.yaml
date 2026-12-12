@@ -48,6 +48,8 @@ spec:
               value: http://prometheus-longterm.monitoring.svc.cluster.local:9090
             - name: PROMETHEUS_TIMEOUT_MS
               value: "20000"
+            - name: SUBSCRIPTION_ENDS
+              value: '{"opencode":{"a":"disabled","b":"2026-12-24T15:39:38Z"}}'
           livenessProbe:
             httpGet:
               path: /healthz

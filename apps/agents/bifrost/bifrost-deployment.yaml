@@ -134,11 +134,6 @@ spec:
                 secretKeyRef:
                   name: bifrost-secret-opencode
                   key: OPENCODE_GO_API_KEY_R
-            - name: OPENCODE_GO_API_KEY_A
-              valueFrom:
-                secretKeyRef:
-                  name: bifrost-secret-opencode
-                  key: OPENCODE_GO_API_KEY_A
             - name: OPENCODE_GO_API_KEY_N
               valueFrom:
                 secretKeyRef:

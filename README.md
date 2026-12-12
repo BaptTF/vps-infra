@@ -659,7 +659,7 @@ Two Prometheus instances:
 
 To keep a job for a year, add it to the `match[]` of `longterm-federate-30s` or `longterm-federate-5m`. The ScrapeConfigs have no `release: kps` label, so the main Prometheus does not pick them up. Federation only copies what the main Prometheus still has: a job added later starts its history then.
 
-`ai-usage-exporter` polls the OpenCode, Cursor and Devin subscription APIs and has no ingress. Its OpenCode Go key comes from `/agents/bifrost/opencode` (`OPENCODE_GO_API_KEY_B`, `_R`, `_A`, `_N`). Cursor is polled per account: `ai-usage-exporter-secret-cursor` (Infisical `/agents/cursor`) must hold three keys, with no `default` account and no bare `CURSOR_API_KEY`:
+`ai-usage-exporter` polls the OpenCode, Cursor and Devin subscription APIs and has no ingress. The OpenCode Go keys come from `/agents/bifrost/opencode`. Cursor is polled per account: `ai-usage-exporter-secret-cursor` (Infisical `/agents/cursor`) must hold three keys, with no `default` account and no bare `CURSOR_API_KEY`:
 
 | Key | Account |
 |---|---|
@@ -1104,7 +1104,9 @@ Bifrost loads provider API keys from the Kubernetes secret `bifrost-secret` in n
 | `GROQ_API_KEY` | Groq API key (provider `groq`, whisper transcriptions) |
 | `OPENCODE_GO_API_KEY_B` | OpenCode Go subscription API key, account B (https://opencode.ai/auth → Go). Backs two providers: `opencode-go` (OpenAI-compatible, models `glm-5.2`/`glm-5.1`/`glm-5`/`kimi-k2.7-code`/`kimi-k2.6`/`kimi-k2.5`/`deepseek-v4-pro`/`deepseek-v4-flash`/`mimo-v2.5`/`mimo-v2.5-pro`/`mimo-v2-pro`/`mimo-v2-omni`) and `opencode-go-anthropic` (Anthropic-compatible, models `minimax-m3`/`minimax-m2.7`/`minimax-m2.5`/`qwen3.7-max`/`qwen3.7-plus`/`qwen3.6-plus`/`qwen3.5-plus`). Same key used for both — Bifrost sends the right auth header per `base_provider_type`. |
 
-The `opencode-go` provider rotates over four keys from `bifrost-secret-opencode` (`/agents/bifrost/opencode`): `OPENCODE_GO_API_KEY_B` (B), `OPENCODE_GO_API_KEY_R` (R), `OPENCODE_GO_API_KEY_A` (A) and `OPENCODE_GO_API_KEY_N` (N).
+The `opencode-go` provider rotates over `OPENCODE_GO_API_KEY_B`, `_R` and `_N` from `bifrost-secret-opencode` (`/agents/bifrost/opencode`). Keep the Infisical templates and deployments for Bifrost, `ai-usage-exporter` and `opencode-dashboard` in sync with the provider keys.
+
+`SUBSCRIPTION_ENDS` on `dashboard-infra` controls visibility and current prices, not routing. Retire an expired key from the provider, the three templates and their workloads; keep past invoices in the ledger.
 
 The Bedrock provider (`bedrock` in `bifrost_config.json`) does not reference a key `value` — Bifrost's Bedrock provider resolves AWS credentials via the standard SDK chain (env vars / IAM), so the AWS credentials for Bedrock are also stored in this Infisical path under the conventional `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` names.
 
