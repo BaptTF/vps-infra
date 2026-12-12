@@ -65,6 +65,15 @@
         "is_code_mode_client": true
       },
       {
+        "name": "ha_eyg",
+        "connection_type": "http",
+        "connection_string": "http://ha-eyg.ha-eyg.svc.cluster.local:8123/api/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.HA_EYG_AUTH" },
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
+      },
+      {
         "name": "kubernetes",
         "connection_type": "http",
         "connection_string": "http://kubernetes.mcps.svc.cluster.local:8080/mcp",
@@ -306,6 +315,7 @@
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "gowa", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
@@ -332,6 +342,7 @@
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "gowa", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
@@ -396,6 +407,7 @@
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "gowa", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },

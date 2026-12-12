@@ -169,9 +169,13 @@ metadata:
   name: bifrost-ha-egress
 spec:
   podSelector:
-    matchLabels:
-      tailscale.com/parent-resource: ha
-      tailscale.com/parent-resource-ns: ha
+    matchExpressions:
+      - key: tailscale.com/parent-resource
+        operator: In
+        values: [ha, ha-eyg]
+      - key: tailscale.com/parent-resource-ns
+        operator: In
+        values: [ha, ha-eyg]
   policyTypes:
     - Ingress
   ingress:
