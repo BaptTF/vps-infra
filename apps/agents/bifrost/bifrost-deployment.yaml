@@ -98,6 +98,8 @@ spec:
                 name: bifrost-secret-github
                 optional: true
           volumeMounts:
+            - name: data
+              mountPath: /app/data
             - name: config-volume
               mountPath: /app/data/config.json
               subPath: config.json
@@ -177,6 +179,10 @@ spec:
               cpu: "100m"
               memory: "64Mi"
       volumes:
+        - name: data
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
         - name: config-volume
           configMap:
             name: bifrost-config
