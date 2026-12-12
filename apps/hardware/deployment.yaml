@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hardware
-          image: ghcr.io/bapttf/hardware:latest@sha256:55247ab671672e6bf407e548ea6c6cd20ed497aaa39967c712c40ba4b3a00054 # {"$imagepolicy": "flux-system:hardware"}
+          image: ghcr.io/bapttf/hardware:latest@sha256:edc603ea0f53dd76a277833af42cafdd2fa97dedc13dfe703e35512601389377 # {"$imagepolicy": "flux-system:hardware"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
