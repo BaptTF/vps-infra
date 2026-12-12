@@ -570,7 +570,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -593,7 +593,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast, tricount |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry) |
 
 What breaks when an image moves to non-root:
@@ -1113,18 +1113,18 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 
 | VK (`id`) | Used by | Access |
 |---|---|---|
-| `hermes-lea` | Hermes Lea | `bedrock`, `groq` |
-| `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go` (no `bedrock`) |
-| `hermes-lya` | Hermes Lya | same as Leo |
-| `vulcain` | Vulcain | same as Leo |
+| `hermes-lea` | Hermes Lea | `bedrock`, `groq`; read-only `vikunja_rene` |
+| `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go`, `vercel` (Haiku only); read-only `vikunja_rene` |
+| `hermes-lya` | Hermes Lya | `gemini`, `groq`, `opencode-go` |
+| `vulcain` | Vulcain | same as Lya |
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios` |
 | `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same as Leo, plus `helios`; MCP client `tricount`, same read-only tools as `grokbot-tricount` |
-| `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Leo |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; read-only `tricount` and `vikunja_baptiste` |
+| `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Lya |
 
-The "same as Leo" keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.
+Keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.
 
 Values live in Infisical `/agents/bifrost/virtual-keys` (keys `BIFROST_VK_<ID>`, value `sk-bf-<random>`). Bifrost loads the whole folder (`bifrost-secret-vk`, referenced as `env.BIFROST_VK_*` in `bifrost_config.json`). Each agent has its own InfisicalSecret on the same folder that templates only its key into `BIFROST_API_KEY`:
 
@@ -1146,6 +1146,28 @@ Regenerate when OpenCode changes the prices or the model list (`GET /v1/models?p
 The Bedrock provider has `prompt_cache.auto_inject`. Hermes sends no cache marker, and Bedrock caches nothing without one, so Bifrost marks the first cacheable block. That prefix is what stays stable across turns. A marker the client already sent is left untouched. The lifetime is Bedrock's default, five minutes. Claude models only: a model that cannot take a cache point is skipped.
 
 `client.enforce_auth_on_inference` is on: an inference request without a valid VK gets `401`. Scripts and skills inside the agent pods must send `Authorization: Bearer $BIFROST_API_KEY`. `/metrics` stays open (`whitelisted_routes`), and `/api` uses the setup token, not a VK.
+
+### MCP gateway
+
+Clients use Bifrost `/mcp` with their [virtual key](#virtual-keys). `/v1/mcp` is the separate administration endpoint, blocked on the Tailscale ingress.
+In `apps/agents/bifrost/bifrost_config.json`, `mcp.client_configs` lists upstream servers and tools; `governance.virtual_keys[].mcp_configs` grants a subset to each client.
+Automatic tool injection into inference requests is off. Léo and Léa discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
+
+Vikunja serves MCP natively on `/api/v2/mcp`. Create one **Read only** token per account under **Settings → MCP** and store the raw tokens in Infisical `infrastructure/prod:/agents/bifrost/mcp/vikunja`:
+
+| Bifrost client | Infisical key | Scope |
+|---|---|---|
+| `vikunja_baptiste` | `VIKUNJA_MCP_TOKEN_BAPTISTE` | Baptiste's personal client only |
+| `vikunja_rene` | `VIKUNJA_MCP_TOKEN_RENE` | Shared by Léo and Léa, not scoped to individual chat users |
+
+`bifrost-secret-vikunja` adds the `Bearer ` prefix. Only Bifrost receives these headers. The MCP allow-list excludes writes and generic catalog operations; existing task creation workflows use `vtask`.
+
+Flux reconciles standalone servers together from `apps/mcps/`. Each serves Streamable HTTP at `http://<name>.mcps.svc.cluster.local:8080/mcp`.
+The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. Each server declares its additional egress and its own InfisicalSecret.
+
+| Server | Infisical | Additional egress |
+|---|---|---|
+| `tricount` | `/tricount-mcp`, one `TRICOUNT_<ALIAS>` per Tricount | Public IPv4 HTTPS |
 
 ### Bifrost routing weights
 

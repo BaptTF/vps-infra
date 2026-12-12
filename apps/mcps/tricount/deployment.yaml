@@ -1,10 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: tricount-mcp
-  namespace: tricount-mcp
+  name: tricount
   labels:
-    app: tricount-mcp
+    app: tricount
   annotations:
     secrets.infisical.com/auto-reload: "true"
 spec:
@@ -12,14 +11,14 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: tricount-mcp
+      app: tricount
   template:
     metadata:
       labels:
-        app: tricount-mcp
+        app: tricount
     spec:
       automountServiceAccountToken: false
-      # The Service-link env vars (TRICOUNT_MCP_PORT_*, ...) would be read as TRICOUNT_<ALIAS> tricounts.
+      # The Service-link env vars (TRICOUNT_PORT_*, ...) would be read as TRICOUNT_<ALIAS> tricounts.
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
@@ -28,7 +27,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: tricount-mcp
+        - name: tricount
           image: ghcr.io/bapttf/tricount-mcp:latest@sha256:a51563e4c9edd3a051cfe133091e5e0e2ef522f9cd2280f53966a1a5ea598e49 # {"$imagepolicy": "flux-system:tricount-mcp"}
           securityContext:
             allowPrivilegeEscalation: false
@@ -42,7 +41,7 @@ spec:
           envFrom:
             # One TRICOUNT_<ALIAS> key per tricount in Infisical /tricount-mcp.
             - secretRef:
-                name: tricount-mcp-secret
+                name: tricount-secret
           env:
             # PORT switches the server to streamable HTTP on /mcp. HOME holds the anonymous device session.
             - name: PORT

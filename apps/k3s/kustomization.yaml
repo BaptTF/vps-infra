@@ -16,10 +16,10 @@ resources:
   - hardware.yaml
   - immich.yaml
   - maison-roquefort.yaml
+  - mcps.yaml
   - openbot.yaml
   - opencode-dashboard.yaml
   - some-roast.yaml
-  - tricount-mcp.yaml
   - tripkit.yaml
   - vaultwarden.yaml
   - vikunja.yaml

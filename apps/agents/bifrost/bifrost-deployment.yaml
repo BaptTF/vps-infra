@@ -85,6 +85,9 @@ spec:
                 name: bifrost-secret-opencode
             - secretRef:
                 name: bifrost-secret-vk
+            - secretRef:
+                name: bifrost-secret-vikunja
+                optional: true
           volumeMounts:
             - name: config-volume
               mountPath: /app/data/config.json

@@ -4,6 +4,14 @@ model:
   base_url: http://bifrost.openclaw.svc.cluster.local:8080/v1
   api_key: ${BIFROST_API_KEY}
   api_mode: chat_completions
+mcp_servers:
+  bifrost:
+    url: http://bifrost.openclaw.svc.cluster.local:8080/mcp
+    headers:
+      Authorization: "Bearer ${BIFROST_API_KEY}"
+    tools:
+      resources: false
+      prompts: false
 approvals:
   mode: false
 terminal:
