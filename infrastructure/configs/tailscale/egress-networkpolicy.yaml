@@ -113,6 +113,12 @@ spec:
           podSelector:
             matchLabels:
               app: alex-site
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openclaw
+          podSelector:
+            matchLabels:
+              app: bifrost
       ports:
         - protocol: TCP
           port: 8123

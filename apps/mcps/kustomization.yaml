@@ -6,6 +6,8 @@ resources:
   - namespace.yaml
   - networkpolicy.yaml
   - brave
+  - google-leo
+  - google-rene
   - immich-baptiste
   - immich-famille
   - kubernetes
