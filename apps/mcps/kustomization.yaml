@@ -5,4 +5,11 @@ namespace: mcps
 resources:
   - namespace.yaml
   - networkpolicy.yaml
+  - immich-baptiste
+  - immich-famille
+  - kubernetes
+  - loki
+  - prometheus
+  - searxng
   - tricount
+  - weather

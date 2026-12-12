@@ -36,6 +36,14 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: mcps
+          podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [immich-baptiste, immich-famille]
       ports:
         - protocol: TCP
           port: 2283

@@ -590,11 +590,12 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 
 | uid | Containers |
 |---|---|
-| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot |
+| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot, `mcps` (`searxng`, `immich-baptiste`, `immich-famille`) |
+| 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast, tricount |
-| 65534 | camille git sync (`nobody`: ssh needs a passwd entry) |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast, `mcps` (`tricount`, `kubernetes`, `loki`) |
+| 65534 | camille git sync (`nobody`: ssh needs a passwd entry), `mcps` (`prometheus`) |
 
 What breaks when an image moves to non-root:
 
@@ -1113,15 +1114,15 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 
 | VK (`id`) | Used by | Access |
 |---|---|---|
-| `hermes-lea` | Hermes Lea | `bedrock`, `groq`; read-only `vikunja_rene` |
-| `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go`, `vercel` (Haiku only); read-only `vikunja_rene` |
-| `hermes-lya` | Hermes Lya | `gemini`, `groq`, `opencode-go` |
+| `hermes-lea` | Hermes Lea | `bedrock`, `groq`; MCPs: `vikunja_rene` (RO), `context7`, `gowa` (no `whatsapp_app`), `ha_home` (RO), `kubernetes` (RO), `prometheus`, `loki`, `weather`, `searxng`, `immich_famille` (RO) |
+| `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go`, `vercel` (DeepSeek V4.1 Flash); same MCPs as Lea |
+| `hermes-lya` | Hermes Lya | `gemini`, `groq`, `opencode-go`; MCPs: `context7`, `weather`, `searxng` |
 | `vulcain` | Vulcain | same as Lya |
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios` |
 | `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; read-only `tricount` and `vikunja_baptiste` |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste` (RO), `context7`, `gowa`, `ha_home` (full), `kubernetes` (RO), `prometheus`, `loki`, `weather`, `searxng`, `immich_baptiste` (RO), `immich_famille` (RO) |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Lya |
 
 Keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.
@@ -1151,16 +1152,17 @@ The Bedrock provider has `prompt_cache.auto_inject`. Hermes sends no cache marke
 
 Clients use Bifrost `/mcp` with their [virtual key](#virtual-keys). `/v1/mcp` is the separate administration endpoint, blocked on the Tailscale ingress.
 In `apps/agents/bifrost/bifrost_config.json`, `mcp.client_configs` lists upstream servers and tools; `governance.virtual_keys[].mcp_configs` grants a subset to each client.
-Automatic tool injection into inference requests is off. Léo and Léa discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
+Automatic tool injection into inference requests is off. Hermes Léo, Léa and Lya discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
 
-Vikunja serves MCP natively on `/api/v2/mcp`. Create one **Read only** token per account under **Settings → MCP** and store the raw tokens in Infisical `infrastructure/prod:/agents/bifrost/mcp/vikunja`:
+Native and remote MCP upstreams:
 
-| Bifrost client | Infisical key | Scope |
-|---|---|---|
-| `vikunja_baptiste` | `VIKUNJA_MCP_TOKEN_BAPTISTE` | Baptiste's personal client only |
-| `vikunja_rene` | `VIKUNJA_MCP_TOKEN_RENE` | Shared by Léo and Léa, not scoped to individual chat users |
-
-`bifrost-secret-vikunja` adds the `Bearer ` prefix. Only Bifrost receives these headers. The MCP allow-list excludes writes and generic catalog operations; existing task creation workflows use `vtask`.
+| Bifrost client | Upstream | Infisical | Notes |
+|---|---|---|---|
+| `vikunja_baptiste` | `http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp` | `/agents/bifrost/mcp/vikunja` (`VIKUNJA_MCP_TOKEN_BAPTISTE`) | Read-only (10 typed tools); Baptiste only |
+| `vikunja_rene` | `http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp` | `/agents/bifrost/mcp/vikunja` (`VIKUNJA_MCP_TOKEN_RENE`) | Read-only (10 typed tools); shared by Léo & Léa (`vtask` handles creation) |
+| `context7` | `https://mcp.context7.com/mcp` | none | Public docs lookup (`resolve-library-id`, `query-docs`) |
+| `gowa` | `http://gowa.gowa.svc.cluster.local:3000/mcp` | none | Built-in GOWA MCP; `whatsapp_app` excluded |
+| `ha_home` | `http://ha.ha.svc.cluster.local:8123/api/mcp` | `/agents/bifrost/mcp/homeassistant` (`HA_HOME_TOKEN`) | Via Tailscale egress `ha`; read-only for Léo & Léa, full for Baptiste |
 
 Flux reconciles standalone servers together from `apps/mcps/`. Each serves Streamable HTTP at `http://<name>.mcps.svc.cluster.local:8080/mcp`.
 The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. Each server declares its additional egress and its own InfisicalSecret.
@@ -1168,6 +1170,13 @@ The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. 
 | Server | Infisical | Additional egress |
 |---|---|---|
 | `tricount` | `/tricount-mcp`, one `TRICOUNT_<ALIAS>` per Tricount | Public IPv4 HTTPS |
+| `kubernetes` | none (SA `kubernetes-mcp` bound to `agents-readonly`) | Kubernetes API server (`100.127.213.54:6443`, `10.43.0.1:443`) |
+| `prometheus` | none | `monitoring` Prometheus (`9090`) |
+| `loki` | none | `monitoring` Loki (`3100`) |
+| `weather` | none | Public IPv4 HTTPS (Open-Meteo) |
+| `searxng` | `/mcps/searxng` (`SEARXNG_MCP_TOKEN`, shared with Bifrost) | `openclaw` SearXNG (`8080`) + public IPv4 HTTP/HTTPS |
+| `immich-baptiste` | `/mcps/immich` (`IMMICH_API_KEY_BAPTISTE`) | `immich` server (`2283`) |
+| `immich-famille` | `/mcps/immich` (`IMMICH_API_KEY_FAMILLE`) | `immich` server (`2283`) |
 
 ### Bifrost routing weights
 

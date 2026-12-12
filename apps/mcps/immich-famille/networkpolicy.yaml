@@ -1,0 +1,23 @@
+# Egress: Immich API server in namespace immich.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: immich-famille-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: immich-famille
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: immich
+          podSelector:
+            matchLabels:
+              app: immich
+              component: server
+      ports:
+        - protocol: TCP
+          port: 2283

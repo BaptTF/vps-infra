@@ -7,6 +7,15 @@ model:
   extra_headers:
     x-bf-eh-x-opencode-session: ses_hermeslya_20260920
 
+mcp_servers:
+  bifrost:
+    url: http://bifrost.openclaw.svc.cluster.local:8080/mcp
+    headers:
+      Authorization: "Bearer ${BIFROST_API_KEY}"
+    tools:
+      resources: false
+      prompts: false
+
 approvals:
   mode: off
 

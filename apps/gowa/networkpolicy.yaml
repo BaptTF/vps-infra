@@ -18,7 +18,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [hermes-leo, hermes-lea]
+                values: [bifrost, hermes-leo, hermes-lea]
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: tailscale

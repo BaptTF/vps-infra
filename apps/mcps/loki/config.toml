@@ -1,0 +1,23 @@
+[server]
+listen = "0.0.0.0:8080"
+timezone = "Europe/Paris"
+log_level = "info"
+
+[loki]
+url = "http://loki.monitoring.svc.cluster.local:3100"
+auth_type = "none"
+timeout = "30s"
+
+[cache]
+enabled = true
+ttl = "60s"
+max_entries = 1000
+
+[guardrails]
+max_bytes_scanned = "500MB"
+max_streams = 5000
+
+[rate_limit]
+enabled = true
+rps = 10.0
+burst = 30

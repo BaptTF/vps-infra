@@ -151,6 +151,12 @@ spec:
               app: vulcain
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: mcps
+          podSelector:
+            matchLabels:
+              app: searxng
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: tailscale
           podSelector:
             matchLabels:

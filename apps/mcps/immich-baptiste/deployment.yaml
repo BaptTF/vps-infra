@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-baptiste
+  labels:
+    app: immich-baptiste
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: immich-baptiste
+  template:
+    metadata:
+      labels:
+        app: immich-baptiste
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: immich-baptiste
+          image: ghcr.io/miguelarios/immich-mcp:0.4.1
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          envFrom:
+            - secretRef:
+                name: immich-baptiste-secret
+          env:
+            - name: IMMICH_URL
+              value: http://immich-server.immich.svc.cluster.local:2283
+            - name: IMMICH_PUBLIC_URL
+              value: https://immich.bapttf.com
+            - name: IMMICH_MCP_TRANSPORT
+              value: http
+            - name: IMMICH_MCP_HTTP_HOST
+              value: "0.0.0.0"
+            - name: IMMICH_MCP_HTTP_PORT
+              value: "8080"
+            - name: TZ
+              value: Europe/Paris
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              cpu: 300m
+              memory: 192Mi
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

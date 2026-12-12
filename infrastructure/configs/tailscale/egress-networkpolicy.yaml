@@ -163,6 +163,29 @@ spec:
         - protocol: TCP
           port: 8090
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bifrost-ha-egress
+spec:
+  podSelector:
+    matchLabels:
+      tailscale.com/parent-resource: ha
+      tailscale.com/parent-resource-ns: ha
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openclaw
+          podSelector:
+            matchLabels:
+              app: bifrost
+      ports:
+        - protocol: TCP
+          port: 8123
+---
 # WireGuard from tailnet peers lands on a random high UDP port of each proxy.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

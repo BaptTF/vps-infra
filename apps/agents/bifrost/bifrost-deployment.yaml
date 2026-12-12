@@ -88,6 +88,12 @@ spec:
             - secretRef:
                 name: bifrost-secret-vikunja
                 optional: true
+            - secretRef:
+                name: bifrost-secret-homeassistant
+                optional: true
+            - secretRef:
+                name: bifrost-secret-searxng
+                optional: true
           volumeMounts:
             - name: config-volume
               mountPath: /app/data/config.json

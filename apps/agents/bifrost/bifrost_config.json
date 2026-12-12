@@ -37,6 +37,78 @@
         "auth_type": "headers",
         "headers": { "Authorization": "env.VIKUNJA_MCP_AUTH_RENE" },
         "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
+      },
+      {
+        "name": "context7",
+        "connection_type": "http",
+        "connection_string": "https://mcp.context7.com/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["resolve-library-id", "query-docs"]
+      },
+      {
+        "name": "gowa",
+        "connection_type": "http",
+        "connection_string": "http://gowa.gowa.svc.cluster.local:3000/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
+      },
+      {
+        "name": "ha_home",
+        "connection_type": "http",
+        "connection_string": "http://ha.ha.svc.cluster.local:8123/api/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.HA_HOME_AUTH" },
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "kubernetes",
+        "connection_type": "http",
+        "connection_string": "http://kubernetes.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "prometheus",
+        "connection_type": "http",
+        "connection_string": "http://prometheus.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "loki",
+        "connection_type": "http",
+        "connection_string": "http://loki.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "weather",
+        "connection_type": "http",
+        "connection_string": "http://weather.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "searxng",
+        "connection_type": "http",
+        "connection_string": "http://searxng.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.SEARXNG_MCP_AUTH" },
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "immich_baptiste",
+        "connection_type": "http",
+        "connection_string": "http://immich-baptiste.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "immich_famille",
+        "connection_type": "http",
+        "connection_string": "http://immich-famille.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
       }
     ]
   },
@@ -200,7 +272,22 @@
           {
             "mcp_client_name": "vikunja_rene",
             "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
-          }
+          },
+          { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
+          {
+            "mcp_client_name": "gowa",
+            "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
+          },
+          {
+            "mcp_client_name": "ha_home",
+            "tools_to_execute": ["homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items"]
+          },
+          { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "prometheus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -218,7 +305,22 @@
           {
             "mcp_client_name": "vikunja_rene",
             "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
-          }
+          },
+          { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
+          {
+            "mcp_client_name": "gowa",
+            "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
+          },
+          {
+            "mcp_client_name": "ha_home",
+            "tools_to_execute": ["homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items"]
+          },
+          { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "prometheus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -230,6 +332,11 @@
           { "provider": "gemini", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ],
+        "mcp_configs": [
+          { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
+          { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -241,6 +348,11 @@
           { "provider": "gemini", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ],
+        "mcp_configs": [
+          { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
+          { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -262,7 +374,20 @@
           {
             "mcp_client_name": "vikunja_baptiste",
             "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
-          }
+          },
+          { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
+          {
+            "mcp_client_name": "gowa",
+            "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
+          },
+          { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "prometheus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "immich_baptiste", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -274,6 +399,11 @@
           { "provider": "gemini", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
           { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ],
+        "mcp_configs": [
+          { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
+          { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] }
         ]
       },
       {
