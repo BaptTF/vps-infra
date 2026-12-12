@@ -176,6 +176,13 @@
         "auth_type": "none",
         "tools_to_execute": ["*"],
         "is_code_mode_client": true
+      },
+      {
+        "name": "osm",
+        "connection_type": "http",
+        "connection_string": "http://osm.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
       }
     ]
   },
@@ -345,6 +352,7 @@
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
@@ -373,6 +381,7 @@
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
@@ -394,6 +403,7 @@
         "mcp_configs": [
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
         ]
@@ -411,6 +421,7 @@
         "mcp_configs": [
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
         ]
@@ -441,6 +452,7 @@
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_baptiste", "tools_to_execute": ["*"] },
@@ -461,6 +473,7 @@
         "mcp_configs": [
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
         ]

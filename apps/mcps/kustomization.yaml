@@ -12,6 +12,7 @@ resources:
   - immich-famille
   - kubernetes
   - loki
+  - osm
   - prometheus
   - searxng
   - tricount
