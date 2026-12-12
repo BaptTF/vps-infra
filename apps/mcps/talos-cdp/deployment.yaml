@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: talos-cdp
+  labels:
+    app: talos-cdp
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: talos-cdp
+  template:
+    metadata:
+      labels:
+        app: talos-cdp
+    spec:
+      # chrome-devtools-mcp-proxy installs mcp-proxy under /root/.local/bin and
+      # runs as root inside the container; user namespace maps uid 0 unprivileged.
+      hostUsers: false
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: tailscale
+          image: tailscale/tailscale:v1.106.4
+          restartPolicy: Always
+          env:
+            - name: TS_AUTHKEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcps-tailscale-secret
+                  key: TS_AUTHKEY
+            - name: TS_HOSTNAME
+              value: mcp-talos-cdp
+            - name: TS_EXTRA_ARGS
+              value: "--advertise-tags=tag:agents"
+            - name: TS_USERSPACE
+              value: "true"
+            - name: TS_OUTBOUND_HTTP_PROXY_LISTEN
+              value: "127.0.0.1:1056"
+            - name: TS_STATE_DIR
+              value: /var/lib/tailscale/state
+            - name: TS_KUBE_SECRET
+              value: ""
+            - name: TS_SOCKET
+              value: /tmp/tailscaled.sock
+            - name: TS_AUTH_ONCE
+              value: "true"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10000
+            runAsGroup: 10000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tailscale-state
+              mountPath: /var/lib/tailscale
+            - name: tailscale-tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 5m
+              memory: 48Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+      containers:
+        - name: talos-cdp
+          image: ghcr.io/andrielson/chrome-devtools-mcp-proxy:v0.2.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: MCP_PROXY_ARGS
+              value: "--host=0.0.0.0 --port=8080 --stateless"
+            - name: CHROME_DEVTOOLS_MCP_ARGS
+              value: "--browser-url=https://talos.tail4c7c90.ts.net --no-usage-statistics"
+            - name: HTTPS_PROXY
+              value: "http://127.0.0.1:1056"
+            - name: HTTP_PROXY
+              value: "http://127.0.0.1:1056"
+            - name: NO_PROXY
+              value: "localhost,127.0.0.1"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /status
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /status
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+      volumes:
+        - name: tailscale-state
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: tailscale-tmp
+          emptyDir:
+            sizeLimit: 16Mi

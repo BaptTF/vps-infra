@@ -183,6 +183,41 @@
         "connection_string": "http://osm.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
         "tools_to_execute": ["*"]
+      },
+      {
+        "name": "ssh_ha",
+        "connection_type": "http",
+        "connection_string": "http://ssh-ha.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.SSH_HA_MCP_AUTH" },
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
+      },
+      {
+        "name": "ssh_ha_eyg",
+        "connection_type": "http",
+        "connection_string": "http://ssh-ha-eyg.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.SSH_HA_EYG_MCP_AUTH" },
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
+      },
+      {
+        "name": "ssh_nas",
+        "connection_type": "http",
+        "connection_string": "http://ssh-nas.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.SSH_NAS_MCP_AUTH" },
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
+      },
+      {
+        "name": "talos_cdp",
+        "connection_type": "http",
+        "connection_string": "http://talos-cdp.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       }
     ]
   },
@@ -357,7 +392,11 @@
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
           { "mcp_client_name": "github_rene", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "google_rene", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "google_rene", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -387,7 +426,11 @@
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
           { "mcp_client_name": "github_rene", "tools_to_execute": ["*"] },
           { "mcp_client_name": "google_rene", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "google_leo", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "google_leo", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -457,7 +500,11 @@
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_baptiste", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "github_baptiste", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "github_baptiste", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] }
         ]
       },
       {

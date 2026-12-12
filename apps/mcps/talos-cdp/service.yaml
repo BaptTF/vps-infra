@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: talos-cdp
+  labels:
+    app: talos-cdp
+spec:
+  selector:
+    app: talos-cdp
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

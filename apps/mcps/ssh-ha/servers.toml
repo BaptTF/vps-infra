@@ -1,0 +1,12 @@
+[settings]
+ssh_config_path = "/data/ssh/config"
+command_timeout = 30
+max_output_bytes = 51200
+max_command_bytes = 65536
+connection_idle_timeout = 300
+known_hosts = false
+transfer_root = "/tmp/transfers"
+
+[servers.ha]
+description = "Home Assistant Roquefort (HAOS)"
+groups = ["homeassistant"]

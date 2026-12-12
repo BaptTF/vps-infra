@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssh-ha
+  labels:
+    app: ssh-ha
+spec:
+  selector:
+    app: ssh-ha
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

@@ -5,6 +5,7 @@ namespace: mcps
 resources:
   - namespace.yaml
   - networkpolicy.yaml
+  - tailscale-secret.yaml
   - brave
   - google-leo
   - google-rene
@@ -15,5 +16,9 @@ resources:
   - osm
   - prometheus
   - searxng
+  - ssh-ha
+  - ssh-ha-eyg
+  - ssh-nas
+  - talos-cdp
   - tricount
   - weather

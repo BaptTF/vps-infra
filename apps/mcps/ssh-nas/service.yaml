@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssh-nas
+  labels:
+    app: ssh-nas
+spec:
+  selector:
+    app: ssh-nas
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

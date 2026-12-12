@@ -590,7 +590,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 
 | uid | Containers |
 |---|---|
-| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot, `mcps` (`brave`, `google-leo`, `google-rene`, `osm`, `searxng`, `immich-baptiste`, `immich-famille`) |
+| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot, `mcps` (`brave`, `google-leo`, `google-rene`, `osm`, `searxng`, `ssh-ha`, `ssh-ha-eyg`, `ssh-nas`, `immich-baptiste`, `immich-famille`) |
 | 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
@@ -1114,7 +1114,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 
 | VK (`id`) | Used by | Access |
 |---|---|---|
-| `hermes-lea` | Hermes Lea | `bedrock`, `groq`; MCPs: `vikunja_rene`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_famille` (RO), `github_rene`, `google_rene` |
+| `hermes-lea` | Hermes Lea | `bedrock`, `groq`; MCPs: `vikunja_rene`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_famille` (RO), `github_rene`, `google_rene`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp` |
 | `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go`, `vercel` (DeepSeek V4.1 Flash); same MCPs as Lea, plus `google_leo` |
 | `hermes-lya` | Hermes Lya | `gemini`, `groq`, `opencode-go`; MCPs: `context7`, `weather`, `osm`, `searxng`, `brave` |
 | `vulcain` | Vulcain | same as Lya |
@@ -1123,7 +1123,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios` |
 | `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
 | `grokbot-sre` | Grok Bot SRE (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; read-only MCPs `kubernetes`, `prometheus`, `loki` (Code Mode) |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste` |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Lya |
 
 Keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.
@@ -1184,6 +1184,10 @@ The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. 
 | `osm` | none | Public IPv4 HTTPS (Nominatim & Overpass) |
 | `weather` | none | Public IPv4 HTTPS (Open-Meteo) |
 | `searxng` | `/mcps/searxng` (`SEARXNG_MCP_TOKEN`, shared with Bifrost) | `openclaw` SearXNG (`8080`) + public IPv4 HTTP/HTTPS |
+| `ssh-ha` | `/mcps/ssh` (`SSH_MCP_TOKEN_HA`, `SSH_KEY_MAIN`, `SSH_CONFIG_HA`) + Tailscale sidecar (`tag:agents`) | Tailscale control plane / DERP (443) & WireGuard UDP |
+| `ssh-ha-eyg` | `/mcps/ssh` (`SSH_MCP_TOKEN_HA_EYG`, `SSH_KEY_EYG`, `SSH_CONFIG_HA_EYG`) + Tailscale sidecar (`tag:agents`) | Tailscale control plane / DERP (443) & WireGuard UDP |
+| `ssh-nas` | `/mcps/ssh` (`SSH_MCP_TOKEN_NAS`, `SSH_KEY_MAIN`, `SSH_CONFIG_NAS`) + Tailscale sidecar (`tag:agents`) | Tailscale control plane / DERP (443) & WireGuard UDP |
+| `talos-cdp` | Tailscale sidecar (`tag:agents`, `/agents/hermes-leo/tailscale`) | Tailscale control plane / DERP (443) & WireGuard UDP (`talos` CDP) |
 | `immich-baptiste` | `/mcps/immich` (`IMMICH_API_KEY_BAPTISTE`) | `immich` server (`2283`) |
 | `immich-famille` | `/mcps/immich` (`IMMICH_API_KEY_FAMILLE`) | `immich` server (`2283`) |
 

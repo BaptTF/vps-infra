@@ -97,6 +97,9 @@ spec:
             - secretRef:
                 name: bifrost-secret-github
                 optional: true
+            - secretRef:
+                name: bifrost-secret-ssh
+                optional: true
           volumeMounts:
             - name: data
               mountPath: /app/data

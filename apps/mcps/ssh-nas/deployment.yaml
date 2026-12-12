@@ -1,0 +1,166 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssh-nas
+  labels:
+    app: ssh-nas
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssh-nas
+  template:
+    metadata:
+      labels:
+        app: ssh-nas
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: tailscale
+          image: tailscale/tailscale:v1.106.4
+          restartPolicy: Always
+          env:
+            - name: TS_AUTHKEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcps-tailscale-secret
+                  key: TS_AUTHKEY
+            - name: TS_HOSTNAME
+              value: mcp-ssh-nas
+            - name: TS_EXTRA_ARGS
+              value: "--advertise-tags=tag:agents"
+            - name: TS_USERSPACE
+              value: "true"
+            - name: TS_SOCKS5_SERVER
+              value: "127.0.0.1:1055"
+            - name: TS_STATE_DIR
+              value: /var/lib/tailscale/state
+            - name: TS_KUBE_SECRET
+              value: ""
+            - name: TS_SOCKET
+              value: /tmp/tailscaled.sock
+            - name: TS_AUTH_ONCE
+              value: "true"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10000
+            runAsGroup: 10000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tailscale-state
+              mountPath: /var/lib/tailscale
+            - name: tailscale-tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 5m
+              memory: 48Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+      containers:
+        - name: ssh-nas
+          image: ghcr.io/blackaxgit/ssh-mcp:0.9.3
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: SSH_MCP_CONFIG
+              value: /config/servers.toml
+            - name: SSH_MCP_TRANSPORT
+              value: http
+            - name: SSH_MCP_HTTP_HOST
+              value: "0.0.0.0"
+            - name: SSH_MCP_HTTP_PORT
+              value: "8080"
+            - name: SSH_MCP_HTTP_STATELESS
+              value: "true"
+            - name: SSH_MCP_HTTP_ALLOWED_HOSTS
+              value: "ssh-nas.mcps.svc.cluster.local:*,ssh-nas.mcps.svc.cluster.local,ssh-nas:*"
+            - name: SSH_MCP_LOG_FORMAT
+              value: json
+            - name: SSH_MCP_HTTP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: ssh-nas-secret
+                  key: SSH_MCP_HTTP_TOKEN
+            - name: HOME
+              value: /tmp/home
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /config/servers.toml
+              subPath: servers.toml
+              readOnly: true
+            - name: config
+              mountPath: /usr/local/bin/tailnet-nc
+              subPath: tailnet-nc
+              readOnly: true
+            - name: ssh-keys
+              mountPath: /data/ssh
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+      volumes:
+        - name: config
+          configMap:
+            name: ssh-nas-config
+            items:
+              - key: servers.toml
+                path: servers.toml
+                mode: 0444
+              - key: tailnet-nc
+                path: tailnet-nc
+                mode: 0555
+        - name: ssh-keys
+          secret:
+            secretName: ssh-nas-secret
+            defaultMode: 0400
+            items:
+              - key: id_ed25519
+                path: id_ed25519
+              - key: config
+                path: config
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+        - name: tailscale-state
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: tailscale-tmp
+          emptyDir:
+            sizeLimit: 16Mi
