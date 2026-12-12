@@ -1114,7 +1114,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 
 | VK (`id`) | Used by | Access |
 |---|---|---|
-| `hermes-lea` | Hermes Lea | `bedrock`, `groq`; MCPs: `vikunja_rene` (RO), `context7`, `gowa` (no `whatsapp_app`), `ha_home` (RO), `kubernetes` (RO), `prometheus`, `loki`, `weather`, `searxng`, `brave`, `immich_famille` (RO) |
+| `hermes-lea` | Hermes Lea | `bedrock`, `groq`; MCPs: `vikunja_rene`, `context7`, `gowa`, `ha_home`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `searxng`, `brave`, `immich_famille` (RO), `github_rene` |
 | `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go`, `vercel` (DeepSeek V4.1 Flash); same MCPs as Lea |
 | `hermes-lya` | Hermes Lya | `gemini`, `groq`, `opencode-go`; MCPs: `context7`, `weather`, `searxng`, `brave` |
 | `vulcain` | Vulcain | same as Lya |
@@ -1122,7 +1122,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios` |
 | `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste` (RO), `context7`, `gowa`, `ha_home` (full), `kubernetes` (RO), `prometheus`, `loki`, `weather`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste` (RO) |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Lya |
 
 Keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.
@@ -1152,18 +1152,19 @@ The Bedrock provider has `prompt_cache.auto_inject`. Hermes sends no cache marke
 
 Clients use Bifrost `/mcp` with their [virtual key](#virtual-keys). `/v1/mcp` is the separate administration endpoint, blocked on the Tailscale ingress.
 In `apps/agents/bifrost/bifrost_config.json`, `mcp.client_configs` lists upstream servers and tools; `governance.virtual_keys[].mcp_configs` grants a subset to each client.
-Automatic tool injection into inference requests is off. Hermes Léo, Léa and Lya discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
+Automatic tool injection into inference requests is off. Large MCP servers (`vikunja_*`, `ha_home`, `kubernetes`, `prometheus`, `loki`, `weather`, `github_*`) use Bifrost Code Mode (`is_code_mode_client: true`) so clients discover and call them through four meta-tools without bloating context windows. Hermes Léo, Léa and Lya discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
 
 Native and remote MCP upstreams:
 
 | Bifrost client | Upstream | Infisical | Notes |
 |---|---|---|---|
-| `vikunja_baptiste` | `http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp` | `/agents/bifrost/mcp/vikunja` (`VIKUNJA_MCP_TOKEN_BAPTISTE`) | Read-only (10 typed tools); Baptiste only |
-| `vikunja_rene` | `http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp` | `/agents/bifrost/mcp/vikunja` (`VIKUNJA_MCP_TOKEN_RENE`) | Read-only (10 typed tools); shared by Léo & Léa (`vtask` handles creation) |
+| `vikunja_baptiste` | `http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp` | `/agents/bifrost/mcp/vikunja` (`VIKUNJA_MCP_TOKEN_BAPTISTE`) | Full Vikunja MCP (27 tools, Code Mode); Baptiste only |
+| `vikunja_rene` | `http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp` | `/agents/bifrost/mcp/vikunja` (`VIKUNJA_MCP_TOKEN_RENE`) | Full Vikunja MCP (27 tools, Code Mode); shared by Léo & Léa |
 | `context7` | `https://mcp.context7.com/mcp` | none | Public docs lookup (`resolve-library-id`, `query-docs`) |
-| `gowa` | `http://gowa.gowa.svc.cluster.local:3000/mcp` | none | Built-in GOWA MCP; `whatsapp_app` excluded |
-| `ha_home` | `http://ha.ha.svc.cluster.local:8123/api/mcp` | `/agents/bifrost/mcp/homeassistant` (`HA_HOME_TOKEN`) | Via Tailscale egress `ha`; read-only for Léo & Léa, full for Baptiste |
-| `github_baptiste` | `https://api.githubcopilot.com/mcp/readonly` | `/agents/bifrost/mcp/github` (`GITHUB_MCP_TOKEN_BAPTISTE`) | Official remote GitHub read-only MCP; Baptiste only |
+| `gowa` | `http://gowa.gowa.svc.cluster.local:3000/mcp` | none | Built-in GOWA MCP (all 8 tools) |
+| `ha_home` | `http://ha.ha.svc.cluster.local:8123/api/mcp` | `/agents/bifrost/mcp/homeassistant` (`HA_HOME_TOKEN`) | Via Tailscale egress `ha` (full, Code Mode) |
+| `github_baptiste` | `https://api.githubcopilot.com/mcp/x/all` | `/agents/bifrost/mcp/github` (`GITHUB_MCP_TOKEN_BAPTISTE`) | Official remote GitHub MCP, all toolsets (Code Mode); Baptiste only |
+| `github_rene` | `https://api.githubcopilot.com/mcp/x/all` | `/agents/bifrost/mcp/github` (`GITHUB_MCP_TOKEN_RENE`) | Official remote GitHub MCP, all toolsets (Code Mode, `rjullien` token); Léo & Léa |
 
 Flux reconciles standalone servers together from `apps/mcps/`. Each serves Streamable HTTP at `http://<name>.mcps.svc.cluster.local:8080/mcp`.
 The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. Each server declares its additional egress and its own InfisicalSecret.

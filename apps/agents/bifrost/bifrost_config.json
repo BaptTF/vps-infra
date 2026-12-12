@@ -12,7 +12,8 @@
   },
   "mcp": {
     "tool_manager_config": {
-      "disable_auto_tool_inject": true
+      "disable_auto_tool_inject": true,
+      "code_mode_binding_level": "server"
     },
     "client_configs": [
       {
@@ -28,7 +29,8 @@
         "connection_string": "http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.VIKUNJA_MCP_AUTH_BAPTISTE" },
-        "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "vikunja_rene",
@@ -36,7 +38,8 @@
         "connection_string": "http://vikunja.vikunja.svc.cluster.local:3456/api/v2/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.VIKUNJA_MCP_AUTH_RENE" },
-        "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "context7",
@@ -50,7 +53,7 @@
         "connection_type": "http",
         "connection_string": "http://gowa.gowa.svc.cluster.local:3000/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
+        "tools_to_execute": ["*"]
       },
       {
         "name": "ha_home",
@@ -58,35 +61,40 @@
         "connection_string": "http://ha.ha.svc.cluster.local:8123/api/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.HA_HOME_AUTH" },
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "kubernetes",
         "connection_type": "http",
         "connection_string": "http://kubernetes.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "prometheus",
         "connection_type": "http",
         "connection_string": "http://prometheus.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"]
+        "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"],
+        "is_code_mode_client": true
       },
       {
         "name": "loki",
         "connection_type": "http",
         "connection_string": "http://loki.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "weather",
         "connection_type": "http",
         "connection_string": "http://weather.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "searxng",
@@ -120,10 +128,20 @@
       {
         "name": "github_baptiste",
         "connection_type": "http",
-        "connection_string": "https://api.githubcopilot.com/mcp/readonly",
+        "connection_string": "https://api.githubcopilot.com/mcp/x/all",
         "auth_type": "headers",
         "headers": { "Authorization": "env.GITHUB_MCP_AUTH_BAPTISTE" },
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
+      },
+      {
+        "name": "github_rene",
+        "connection_type": "http",
+        "connection_string": "https://api.githubcopilot.com/mcp/x/all",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.GITHUB_MCP_AUTH_RENE" },
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       }
     ]
   },
@@ -284,26 +302,18 @@
           { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
         ],
         "mcp_configs": [
-          {
-            "mcp_client_name": "vikunja_rene",
-            "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
-          },
+          { "mcp_client_name": "vikunja_rene", "tools_to_execute": ["*"] },
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
-          {
-            "mcp_client_name": "gowa",
-            "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
-          },
-          {
-            "mcp_client_name": "ha_home",
-            "tools_to_execute": ["homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items"]
-          },
+          { "mcp_client_name": "gowa", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "github_rene", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -318,26 +328,18 @@
           { "provider": "vercel", "allowed_models": ["deepseek/deepseek-v4.1-flash-1017-fast"], "key_ids": ["*"], "weight": 1 }
         ],
         "mcp_configs": [
-          {
-            "mcp_client_name": "vikunja_rene",
-            "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
-          },
+          { "mcp_client_name": "vikunja_rene", "tools_to_execute": ["*"] },
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
-          {
-            "mcp_client_name": "gowa",
-            "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
-          },
-          {
-            "mcp_client_name": "ha_home",
-            "tools_to_execute": ["homeassistant__GetLiveContext", "llm__GetDateTime", "todo__get_items"]
-          },
+          { "mcp_client_name": "gowa", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
           { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
           { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "github_rene", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -390,15 +392,9 @@
             "mcp_client_name": "tricount",
             "tools_to_execute": ["connect_tricount", "list_tricounts", "get_tricount_summary", "list_expenses", "get_member_detail"]
           },
-          {
-            "mcp_client_name": "vikunja_baptiste",
-            "tools_to_execute": ["projects_list", "projects_read", "tasks_list", "tasks_read", "filter_syntax", "labels_list", "labels_read", "task_assignees_list", "task_comments_list", "task_comments_read"]
-          },
+          { "mcp_client_name": "vikunja_baptiste", "tools_to_execute": ["*"] },
           { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
-          {
-            "mcp_client_name": "gowa",
-            "tools_to_execute": ["whatsapp_chat", "whatsapp_group", "whatsapp_message", "whatsapp_newsletter", "whatsapp_schedule", "whatsapp_send", "whatsapp_user"]
-          },
+          { "mcp_client_name": "gowa", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ha_home", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
