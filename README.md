@@ -884,7 +884,7 @@ Image `ghcr.io/bapttf/maison-roquefort`, privée, construite par GitHub Actions 
 
 Site statique de documentation, listes d'achats et guides de montage pour les projets hardware et domotique DIY, repo privé `BaptTF/hardware` (SvelteKit statique servi par `static-web-server` sur 8080).
 
-Image `ghcr.io/bapttf/hardware`, privée, construite par GitHub Actions sur push `main` et mise à jour par Image Updater (`sha-*`). Pull secret depuis Infisical `/github/b`. Protégé par Authelia (`group:family`). NetworkPolicy : ingress depuis Traefik uniquement, aucun egress.
+Image privée `ghcr.io/bapttf/hardware` publiée par GitHub Actions sur push `main`. Flux vérifie le digest de `latest` toutes les 30 s (`ImagePolicy/hardware`) et le fixe dans `apps/hardware/deployment.yaml`. Le scan complet des tags reste à 5 min. Pull secret depuis Infisical `/github/b`. Protégé par Authelia (`group:family`). NetworkPolicy : ingress depuis Traefik uniquement, aucun egress.
 
 ---
 

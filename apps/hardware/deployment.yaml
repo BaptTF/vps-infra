@@ -1,6 +1,6 @@
 # Hardware DIY documentation & shopping guides at hardware.bapttf.com (repo BaptTF/hardware):
 # SvelteKit static build served by static-web-server on port 8080.
-# Image tag bumped by ArgoCD Image Updater.
+# Flux pins the digest of :latest via the hardware ImagePolicy.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

@@ -254,7 +254,7 @@ metadata:
 spec:
   imageRepositoryRef:
     name: hardware
-  interval: 5m
+  interval: 30s
   digestReflectionPolicy: Always
   filterTags:
     pattern: '^latest$'
