@@ -169,8 +169,6 @@ spec:
               value: "/opt/data/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
             - name: CAMOFOX_URL
               value: "http://camofox:9377"
-            - name: SEARXNG_URL
-              value: "http://searxng.openclaw.svc.cluster.local:8080"
             - name: TAILNET_SOCKS5_PROXY
               value: "socks5h://127.0.0.1:1055"
             - name: TAILNET_HTTP_PROXY
