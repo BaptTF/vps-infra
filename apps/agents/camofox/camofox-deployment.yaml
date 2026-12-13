@@ -27,7 +27,7 @@ spec:
       containers:
         - name: camofox
           image: ghcr.io/jo-inc/camofox-browser:1.19.0
-          command: ["node", "--max-old-space-size=128", "server.js"]
+          command: ["node", "--max-old-space-size=512", "server.js"]
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -49,6 +49,8 @@ spec:
             - name: BROWSER_IDLE_TIMEOUT_MS
               value: "1800000"
             - name: SESSION_TIMEOUT_MS
+              value: "1800000"
+            - name: TAB_INACTIVITY_MS
               value: "1800000"
             - name: CAMOFOX_CRASH_REPORT_ENABLED
               value: "false"

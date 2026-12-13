@@ -1157,7 +1157,9 @@ The Bedrock provider has `prompt_cache.auto_inject`. Hermes sends no cache marke
 
 Open a tab through the `camofox` MCP client, then run `kubectl -n openclaw port-forward --address 127.0.0.1 deployment/camofox 6080:6080` and open `http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=scale`. Stop forwarding with Ctrl+C when done. Neither VNC port is exposed by a Service or Ingress.
 
-Closing noVNC does not sign out. All clients share the display; only use accounts intended for shared access. Browser and session idle timeouts are 30 minutes. The persistence plugin saves site state by user ID on graceful session close or shutdown to `camofox-profiles`, not live tabs. Crashes and site expiry can require signing in again. `camofox-ca` has a separate browser and no VNC.
+Closing noVNC does not sign out. All clients share the display; only use accounts intended for shared access. Browser, session and tab idle timeouts are 30 minutes. The tab timer tracks tool calls, not noVNC input. The persistence plugin saves site state by user ID on graceful session close or shutdown to `camofox-profiles`, not live tabs. Crashes and site expiry can require signing in again. `camofox-ca` has a separate browser and no VNC.
+
+The shared server uses a 512 MiB Node old-space limit inside the 3 GiB container. Check `/health` for `memory.heapUsedMb` (Node) and `memory.cgroup.usedMb` (whole container). The 2400 MiB browser RSS watchdog is independent of the Node heap.
 
 ### MCP gateway
 
