@@ -40,6 +40,7 @@ data:
       default-server resolvers k8s init-addr libc,none inter 5s fall 2 rise 2
       server nas nas-proxy.openclaw.svc.cluster.local:3128 check
       server appart appart-proxy.openclaw.svc.cluster.local:3128 check
+      server canada ca-proxy.openclaw.svc.cluster.local:3128 check
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -77,7 +77,7 @@ spec:
     matchExpressions:
       - key: tailscale.com/parent-resource
         operator: In
-        values: [nas-proxy, appart-proxy]
+        values: [nas-proxy, appart-proxy, ca-proxy]
   policyTypes:
     - Ingress
   ingress:
@@ -89,7 +89,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [camofox, searxng, hermes-leo, egress-proxy]
+                values: [camofox, camofox-ca, searxng, hermes-leo, egress-proxy]
       ports:
         - protocol: TCP
           port: 3128
@@ -206,7 +206,7 @@ spec:
     matchExpressions:
       - key: tailscale.com/parent-resource
         operator: In
-        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, ha-roquefort, nas-snmp, nas-proxy, appart-proxy, helios-llm]
+        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, ha-roquefort, nas-snmp, nas-proxy, appart-proxy, ca-proxy, helios-llm]
   policyTypes:
     - Ingress
   ingress:

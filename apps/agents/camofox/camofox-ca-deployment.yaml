@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: camofox-ca
+  labels:
+    app: camofox-ca
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: camofox-ca
+  template:
+    metadata:
+      labels:
+        app: camofox-ca
+    spec:
+      automountServiceAccountToken: false
+      hostUsers: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      enableServiceLinks: false
+      containers:
+        - name: camofox
+          image: ghcr.io/jo-inc/camofox-browser:1.19.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: CAMOFOX_PORT
+              value: "9377"
+            - name: CAMOFOX_CRASH_REPORT_ENABLED
+              value: "false"
+            - name: BROWSER_RSS_RESTART_THRESHOLD_MB
+              value: "2400"
+            - name: PROXY_HOST
+              value: "ca-proxy.openclaw.svc.cluster.local"
+            - name: PROXY_PORT
+              value: "3128"
+          ports:
+            - containerPort: 9377
+              name: http
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 0
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "256Mi"
+            limits:
+              cpu: "2000m"
+              memory: "3Gi"
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+        - name: camofox-mcp
+          image: ghcr.io/jo-inc/camofox-browser:1.19.0
+          command: ["node", "/app/mcp/mcp-http.mjs"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: CAMOFOX_BASE_URL
+              value: "http://127.0.0.1:9377"
+            - name: CAMOFOX_USER_ID
+              value: "bifrost-mcp-ca"
+            - name: MCP_HTTP_PORT
+              value: "8080"
+          ports:
+            - containerPort: 8080
+              name: mcp
+              protocol: TCP
+          volumeMounts:
+            - name: mcp-script
+              mountPath: /app/mcp/mcp-http.mjs
+              subPath: mcp-http.mjs
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: mcp
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: mcp
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "48Mi"
+            limits:
+              cpu: "200m"
+              memory: "192Mi"
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+        - name: mcp-script
+          configMap:
+            name: camofox-mcp
