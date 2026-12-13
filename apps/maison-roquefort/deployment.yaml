@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: maison-roquefort
-          image: ghcr.io/bapttf/maison-roquefort:latest@sha256:0ecbe99246014d86fa5712278a96c145bff93e57e9706f5aa54324ac8a2846b5 # {"$imagepolicy": "flux-system:maison-roquefort"}
+          image: ghcr.io/bapttf/maison-roquefort:latest@sha256:4812d3bb3072a580bc306ed2d9a22924cd12f0acc2eb4eece8b380789381285a # {"$imagepolicy": "flux-system:maison-roquefort"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
