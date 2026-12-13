@@ -19,6 +19,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       hostUsers: false
+      terminationGracePeriodSeconds: 60
       securityContext:
         seccompProfile:
           type: RuntimeDefault
@@ -26,6 +27,7 @@ spec:
       containers:
         - name: camofox
           image: ghcr.io/jo-inc/camofox-browser:1.19.0
+          command: ["node", "--max-old-space-size=128", "server.js"]
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -33,6 +35,21 @@ spec:
           env:
             - name: CAMOFOX_PORT
               value: "9377"
+            - name: ENABLE_VNC
+              value: "1"
+            - name: VNC_BIND
+              value: "127.0.0.1"
+            - name: VNC_RFB_BIND
+              value: "127.0.0.1"
+            - name: VNC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: camofox-vnc
+                  key: VNC_PASSWORD
+            - name: BROWSER_IDLE_TIMEOUT_MS
+              value: "1800000"
+            - name: SESSION_TIMEOUT_MS
+              value: "1800000"
             - name: CAMOFOX_CRASH_REPORT_ENABLED
               value: "false"
             - name: BROWSER_RSS_RESTART_THRESHOLD_MB
@@ -71,6 +88,8 @@ spec:
           volumeMounts:
             - name: dshm
               mountPath: /dev/shm
+            - name: profiles
+              mountPath: /root/.camofox/profiles
         - name: camofox-mcp
           image: ghcr.io/jo-inc/camofox-browser:1.19.0
           command: ["node", "/app/mcp/mcp-http.mjs"]
@@ -115,6 +134,9 @@ spec:
               cpu: "200m"
               memory: "192Mi"
       volumes:
+        - name: profiles
+          persistentVolumeClaim:
+            claimName: camofox-profiles
         - name: dshm
           emptyDir:
             medium: Memory

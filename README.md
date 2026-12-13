@@ -1151,6 +1151,14 @@ The Bedrock provider has `prompt_cache.auto_inject`. Hermes sends no cache marke
 
 `client.enforce_auth_on_inference` is on: an inference request without a valid VK gets `401`. Scripts and skills inside the agent pods must send `Authorization: Bearer $BIFROST_API_KEY`. `/metrics` stays open (`whitelisted_routes`), and `/api` uses the setup token, not a VK.
 
+### Shared Camoufox display
+
+`openclaw/camofox` uses one shared display. Before rollout set `VNC_PASSWORD` (8 random alphanumeric characters, unique to VNC) in Infisical `infrastructure/prod` at `/agents/camofox`. The `camofox-vnc` Secret must contain this key for the pod to start. Restart the deployment after rotation.
+
+Open a tab through the `camofox` MCP client, then run `kubectl -n openclaw port-forward --address 127.0.0.1 deployment/camofox 6080:6080` and open `http://127.0.0.1:6080/vnc.html?autoconnect=1&resize=scale`. Stop forwarding with Ctrl+C when done. Neither VNC port is exposed by a Service or Ingress.
+
+Closing noVNC does not sign out. All clients share the display; only use accounts intended for shared access. Browser and session idle timeouts are 30 minutes. The persistence plugin saves site state by user ID on graceful session close or shutdown to `camofox-profiles`, not live tabs. Crashes and site expiry can require signing in again. `camofox-ca` has a separate browser and no VNC.
+
 ### MCP gateway
 
 Clients use Bifrost `/mcp` with their [virtual key](#virtual-keys). `/v1/mcp` is the separate administration endpoint, blocked on the Tailscale ingress.
