@@ -99,6 +99,10 @@ spec:
               value: "0.0.0.0"
             - name: IMMICH_CONFIG_FILE
               value: /config/immich-config.json
+            # Workaround: Immich's start.sh sets UV_THREADPOOL_SIZE=$CPU_CORES
+            # whenever CPU_CORES > 4 (from limits.cpu: 5), overwriting
+            # UV_THREADPOOL_SIZE below. SMB reads then starve all 5 libuv threads
+            # and time out dns.lookup() on ML fetch() calls.
             - name: CPU_CORES
               value: "64"
             - name: UV_THREADPOOL_SIZE
