@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: dashboard-infra
-          image: ghcr.io/bapttf/dashboard-infra:latest@sha256:accb354678c6dfe39df8bdac6d9ad2376784bfb407c01a7a2cf202d51a9d2b22 # {"$imagepolicy": "flux-system:dashboard-infra"}
+          image: ghcr.io/bapttf/dashboard-infra:latest@sha256:b45462d25f48a39deea23ea7fe7927837ec734f583250b3d80ab463388525320 # {"$imagepolicy": "flux-system:dashboard-infra"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
