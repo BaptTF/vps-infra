@@ -76,8 +76,6 @@ spec:
               value: "8080"
             - name: PORT
               value: "8080"
-            - name: WORKSPACE_MCP_STATELESS_MODE
-              value: "true"
             - name: HOME
               value: /home/app
           ports:
