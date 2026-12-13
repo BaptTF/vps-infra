@@ -151,7 +151,7 @@
     "availabilityChecks": {
       "enabled": true,
       "interval": 30000,
-      "timeout": 2000
+      "timeout": 5000
     },
     "clip": {
       "enabled": true,

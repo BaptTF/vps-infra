@@ -99,6 +99,8 @@ spec:
               value: "0.0.0.0"
             - name: IMMICH_CONFIG_FILE
               value: /config/immich-config.json
+            - name: CPU_CORES
+              value: "64"
             - name: UV_THREADPOOL_SIZE
               value: "64"
             - name: DB_USERNAME
