@@ -177,6 +177,7 @@
       "modelName": "PP-OCRv5_mobile"
     },
     "urls": [
+      "http://immich-machine-learning-lenovo:3003",
       "http://immich-machine-learning:3003"
     ]
   },

@@ -15,6 +15,7 @@ resources:
   - valkey-service.yaml
   - machine-learning-deployment.yaml
   - machine-learning-service.yaml
+  - egress-lenovo-ml.yaml
   - api.yaml
   - api-service.yaml
   - microservices.yaml

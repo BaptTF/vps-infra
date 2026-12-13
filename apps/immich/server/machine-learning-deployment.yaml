@@ -39,6 +39,8 @@ spec:
           env:
             - name: HOME
               value: /tmp
+            - name: MACHINE_LEARNING_MODEL_TTL
+              value: "300"
           envFrom:
             - configMapRef:
                 name: immich-config

@@ -196,6 +196,33 @@ spec:
         - protocol: TCP
           port: 8123
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: immich-ml-egress
+spec:
+  podSelector:
+    matchLabels:
+      tailscale.com/parent-resource: immich-machine-learning-lenovo
+      tailscale.com/parent-resource-ns: immich
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: immich
+          podSelector:
+            matchLabels:
+              app: immich
+            matchExpressions:
+              - key: component
+                operator: In
+                values: [server, microservices]
+      ports:
+        - protocol: TCP
+          port: 3003
+---
 # WireGuard from tailnet peers lands on a random high UDP port of each proxy.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -206,7 +233,7 @@ spec:
     matchExpressions:
       - key: tailscale.com/parent-resource
         operator: In
-        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, ha-roquefort, nas-snmp, nas-proxy, appart-proxy, ca-proxy, helios-llm]
+        values: [ha, ha-eyg, ha-home, ha-cam, ha-appart, ha-roquefort, nas-snmp, nas-proxy, appart-proxy, ca-proxy, helios-llm, immich-machine-learning-lenovo]
   policyTypes:
     - Ingress
   ingress:
