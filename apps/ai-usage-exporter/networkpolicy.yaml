@@ -7,8 +7,10 @@ metadata:
   namespace: ai-usage-exporter
 spec:
   podSelector:
-    matchLabels:
-      app: ai-usage-exporter
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [ai-usage-exporter, antigravity-exporter]
   policyTypes:
     - Ingress
     - Egress

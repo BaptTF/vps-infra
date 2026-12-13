@@ -669,6 +669,16 @@ To keep a job for a year, add it to the `match[]` of `longterm-federate-30s` or 
 
 All three are `optional: true`, so a missing key only stops that account. `CURSOR_REFRESH_TOKEN` stays optional as the legacy fallback for `r_personal` only. `dashboard-infra` reads from `longterm` in its TanStack Start server functions; neither Prometheus nor the provider credentials are available to the browser. Its public hostname is protected by Authelia `group:family`, and its Tailscale ingress uses `tag:monitoring`. Both GHCR packages may stay private: their pull secrets and the Image Updater credentials are synced from Infisical `/github/b`.
 
+`antigravity-exporter` is a separate instance in `ai-usage-exporter`, selected by the same ServiceMonitor. Only its `agy` container mounts the dedicated Google profile (`antigravity-home`, local-path, not backed up). Sign in to the official CLI interactively on first use or after revocation:
+
+```sh
+kubectl -n ai-usage-exporter exec -it deploy/antigravity-exporter -c agy -- /opt/agy/agy
+```
+
+Sign in with Google, exit the CLI, then check `ai_usage_collection_success{provider="antigravity"}`. A Gemini API key does not expose these quotas. Never copy a workstation profile into the cluster.
+
+The init container verifies the Google archive against the SHA-512 for its architecture. `agy usage --json` runs every three minutes. The exporter reads only the temporary report on a read-only memory volume. `ai_usage_quota_disabled` replaces usage for disabled limits. No additional ingress or long-term federation rule is required.
+
 Tailscale is the only interactive access path to the monitoring backends. The SRE agent (service account `grokbot`) has read-only access to the cluster (ClusterRole `agents-readonly`), including the monitoring and k8up backup CRDs. It cannot create or delete anything: when a restore is needed, it proposes the k8up `Restore` manifest and Baptiste applies it. It can call:
 
 - Prometheus: `GET https://prometheus/api/v1/query`, `/api/v1/alerts`, `/api/v1/rules`; one year of application metrics on `https://prometheus-longterm/api/v1/query_range`

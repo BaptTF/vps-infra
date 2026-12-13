@@ -7,5 +7,12 @@ resources:
   - namespace.yaml
   - infisical-secret.yaml
   - deployment.yaml
+  - antigravity.yaml
   - service.yaml
   - networkpolicy.yaml
+
+configMapGenerator:
+  - name: antigravity-scripts
+    files:
+      - fetch-agy.sh
+      - collect-agy.sh

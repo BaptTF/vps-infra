@@ -1,0 +1,165 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: antigravity-home
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    k8up.io/backup: "false"
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: antigravity-exporter
+  labels:
+    # Reuse the existing ServiceMonitor without mixing service endpoints.
+    app: ai-usage-exporter
+spec:
+  selector:
+    app: antigravity-exporter
+  ports:
+    - name: http-metrics
+      port: 8080
+      targetPort: http-metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: antigravity-exporter
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: antigravity-exporter
+  template:
+    metadata:
+      labels:
+        app: antigravity-exporter
+    spec:
+      imagePullSecrets:
+        - name: ghcr-login-secret
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: fetch-agy
+          image: buildpack-deps:trixie-curl@sha256:7b0be211f92be19e2698686857d77f3e2aaab4e61c5a7ad1b2c38d99032e4be0
+          workingDir: /opt/agy
+          command: ["/bin/sh", "/scripts/fetch-agy.sh"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: cli
+              mountPath: /opt/agy
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+      containers:
+        - name: agy
+          image: buildpack-deps:trixie-curl@sha256:7b0be211f92be19e2698686857d77f3e2aaab4e61c5a7ad1b2c38d99032e4be0
+          workingDir: /tmp
+          command: ["/bin/sh", "/scripts/collect-agy.sh"]
+          env:
+            - name: HOME
+              value: /home/agy
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: cli
+              mountPath: /opt/agy
+              readOnly: true
+            - name: profile
+              mountPath: /home/agy
+            - name: tmp
+              mountPath: /tmp
+            - name: quotas
+              mountPath: /run/quotas
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+        - name: ai-usage-exporter
+          image: ghcr.io/bapttf/ai-usage-exporter:latest@sha256:8dd2a2bb9bfa9c41900e194e4bc194869a01bbc6dc668e797dc1f70b95620771 # {"$imagepolicy": "flux-system:ai-usage-exporter"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http-metrics
+              containerPort: 8080
+          env:
+            - name: ANTIGRAVITY_USAGE_FILE
+              value: /run/quotas/usage.json
+            - name: POLL_INTERVAL
+              value: 30s
+          volumeMounts:
+            - name: quotas
+              mountPath: /run/quotas
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http-metrics
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http-metrics
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      volumes:
+        - name: scripts
+          configMap:
+            name: antigravity-scripts
+        - name: cli
+          emptyDir:
+            sizeLimit: 768Mi
+        - name: profile
+          persistentVolumeClaim:
+            claimName: antigravity-home
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: quotas
+          emptyDir:
+            medium: Memory
+            sizeLimit: 4Mi
