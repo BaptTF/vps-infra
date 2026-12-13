@@ -1122,7 +1122,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `vulcain` | Vulcain | same as Lya |
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
-| `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios` |
+| `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios`; same MCPs as `tailscale-baptiste` |
 | `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
 | `grokbot-sre` | Grok Bot SRE (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; read-only MCPs `kubernetes`, `prometheus`, `loki` (Code Mode) |
 | `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp` |
