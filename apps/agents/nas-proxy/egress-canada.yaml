@@ -5,7 +5,7 @@ metadata:
   namespace: openclaw
   annotations:
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
-    tailscale.com/tailnet-fqdn: ca-proxy.tail4c7c90.ts.net
+    tailscale.com/tailnet-fqdn: thonkpad.tail4c7c90.ts.net
 spec:
   type: ExternalName
   externalName: placeholder
