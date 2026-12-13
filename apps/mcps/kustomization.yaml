@@ -17,6 +17,7 @@ resources:
   - osm
   - prometheus
   - searxng
+  - seerr
   - ssh-ha
   - ssh-ha-eyg
   - ssh-nas

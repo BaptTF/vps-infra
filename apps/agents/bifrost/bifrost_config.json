@@ -242,6 +242,14 @@
         "auth_type": "none",
         "tools_to_execute": ["*"],
         "is_code_mode_client": true
+      },
+      {
+        "name": "seerr",
+        "connection_type": "http",
+        "connection_string": "http://seerr.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": false
       }
     ]
   },
@@ -413,7 +421,8 @@
           { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -447,7 +456,8 @@
           { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -465,7 +475,8 @@
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -483,7 +494,8 @@
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -524,7 +536,8 @@
           { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
           { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] },
           { "mcp_client_name": "camofox", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "camofox_ca", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "camofox_ca", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -542,7 +555,8 @@
           { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
           { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
           { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "brave", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -594,7 +608,8 @@
           { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
         ]
       },
       {
