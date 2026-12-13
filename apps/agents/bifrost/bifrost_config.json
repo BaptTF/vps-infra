@@ -226,6 +226,14 @@
         "auth_type": "none",
         "tools_to_execute": ["*"],
         "is_code_mode_client": true
+      },
+      {
+        "name": "camofox",
+        "connection_type": "http",
+        "connection_string": "http://camofox.openclaw.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       }
     ]
   },
@@ -506,7 +514,8 @@
           { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "camofox", "tools_to_execute": ["*"] }
         ]
       },
       {

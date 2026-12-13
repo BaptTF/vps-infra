@@ -5,3 +5,8 @@ resources:
   - camofox-deployment.yaml
   - camofox-service.yaml
   - tailscale-ingress.yaml
+
+configMapGenerator:
+  - name: camofox-mcp
+    files:
+      - mcp-http.mjs
