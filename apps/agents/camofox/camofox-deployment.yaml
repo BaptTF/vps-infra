@@ -35,6 +35,8 @@ spec:
               value: "9377"
             - name: CAMOFOX_CRASH_REPORT_ENABLED
               value: "false"
+            - name: BROWSER_RSS_RESTART_THRESHOLD_MB
+              value: "2400"
             - name: PROXY_HOST
               value: "nas-proxy.openclaw.svc.cluster.local"
             - name: PROXY_PORT
@@ -65,7 +67,7 @@ spec:
               memory: "768Mi"
             limits:
               cpu: "2000m"
-              memory: "2Gi"
+              memory: "3Gi"
           volumeMounts:
             - name: dshm
               mountPath: /dev/shm
