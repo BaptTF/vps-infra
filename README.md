@@ -590,7 +590,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 
 | uid | Containers |
 |---|---|
-| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot, `mcps` (`brave`, `google-leo`, `google-rene`, `osm`, `searxng`, `ssh-ha`, `ssh-ha-eyg`, `ssh-nas`, `immich-baptiste`, `immich-famille`) |
+| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot, `mcps` (`brave`, `google-baptiste`, `google-leo`, `google-rene`, `osm`, `searxng`, `ssh-ha`, `ssh-ha-eyg`, `ssh-nas`, `immich-baptiste`, `immich-famille`) |
 | 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
@@ -1125,7 +1125,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios`; same MCPs as `tailscale-baptiste` |
 | `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
 | `grokbot-sre` | Grok Bot SRE (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; read-only MCPs `kubernetes`, `prometheus`, `loki` (Code Mode) |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp` |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `google_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Lya |
 
 Keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.
@@ -1178,6 +1178,7 @@ The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. 
 |---|---|---|
 | `tricount` | `/mcps/tricount`, one `TRICOUNT_<ALIAS>` per Tricount | Public IPv4 HTTPS |
 | `brave` | `/mcps/brave` (`BRAVE_API_KEY`) | Public IPv4 HTTPS (Brave Search API) |
+| `google-baptiste` | `/mcps/google` (`GOOGLE_*_BAPTISTE`, Gmail/Calendar/Tasks/Drive RO/Contacts RO) | Public IPv4 HTTPS (Google APIs) |
 | `google-rene` | `/mcps/google` (`GOOGLE_*_RENE`, Gmail/Calendar/Tasks/Drive RO/Contacts RO) | Public IPv4 HTTPS (Google APIs) |
 | `google-leo` | `/mcps/google` (`GOOGLE_*_LEO`, Gmail/Calendar/Tasks/Drive RO/Contacts RO) | Public IPv4 HTTPS (Google APIs) |
 | `kubernetes` | none (SA `kubernetes-mcp` bound to `agents-readonly`) | Kubernetes API server (`100.127.213.54:6443`, `10.43.0.1:443`) |

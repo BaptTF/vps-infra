@@ -178,6 +178,14 @@
         "is_code_mode_client": true
       },
       {
+        "name": "google_baptiste",
+        "connection_type": "http",
+        "connection_string": "http://google-baptiste.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
+      },
+      {
         "name": "osm",
         "connection_type": "http",
         "connection_string": "http://osm.mcps.svc.cluster.local:8080/mcp",
@@ -494,6 +502,7 @@
           { "mcp_client_name": "immich_baptiste", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
           { "mcp_client_name": "github_baptiste", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "google_baptiste", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },
@@ -563,6 +572,7 @@
           { "mcp_client_name": "immich_baptiste", "tools_to_execute": ["*"] },
           { "mcp_client_name": "immich_famille", "tools_to_execute": ["*"] },
           { "mcp_client_name": "github_baptiste", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "google_baptiste", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_ha_eyg", "tools_to_execute": ["*"] },
           { "mcp_client_name": "ssh_nas", "tools_to_execute": ["*"] },

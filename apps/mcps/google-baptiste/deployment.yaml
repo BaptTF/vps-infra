@@ -1,0 +1,131 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: google-baptiste
+  labels:
+    app: google-baptiste
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: google-baptiste
+  template:
+    metadata:
+      labels:
+        app: google-baptiste
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: google-baptiste
+          image: ghcr.io/taylorwilsdon/google_workspace_mcp:2.10.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              mkdir -p /data/creds
+              cp /creds-src/credentials.json "/data/creds/${USER_GOOGLE_EMAIL}.json"
+              chmod 600 "/data/creds/${USER_GOOGLE_EMAIL}.json"
+              exec /app/.venv/bin/python -c "
+              import runpy, sys, auth.scopes as s
+              s.SCOPE_HIERARCHY['https://mail.google.com/'] = set(s.GMAIL_SCOPES)
+              sys.argv = [
+                  'main.py',
+                  '--single-user',
+                  '--transport', 'streamable-http',
+                  '--permissions',
+                  'gmail:full', 'calendar:full', 'tasks:full',
+                  'drive:readonly', 'contacts:readonly',
+              ]
+              runpy.run_path('/app/main.py', run_name='__main__')
+              "
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: GOOGLE_OAUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: google-baptiste-secret
+                  key: GOOGLE_OAUTH_CLIENT_ID
+            - name: GOOGLE_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: google-baptiste-secret
+                  key: GOOGLE_OAUTH_CLIENT_SECRET
+            - name: USER_GOOGLE_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: google-baptiste-secret
+                  key: USER_GOOGLE_EMAIL
+            - name: WORKSPACE_MCP_CREDENTIALS_DIR
+              value: /data/creds
+            - name: WORKSPACE_MCP_HOST
+              value: "0.0.0.0"
+            - name: WORKSPACE_MCP_PORT
+              value: "8080"
+            - name: PORT
+              value: "8080"
+            - name: WORKSPACE_MCP_STATELESS_MODE
+              value: "true"
+            - name: HOME
+              value: /home/app
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: creds-src
+              mountPath: /creds-src
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: home
+              mountPath: /home/app
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 20m
+              memory: 160Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+      volumes:
+        - name: creds-src
+          secret:
+            secretName: google-baptiste-secret
+            items:
+              - key: credentials.json
+                path: credentials.json
+        - name: data
+          emptyDir:
+            sizeLimit: 16Mi
+        - name: home
+          emptyDir:
+            sizeLimit: 32Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
