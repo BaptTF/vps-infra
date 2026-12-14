@@ -525,7 +525,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Alertmanager | https://alertmanager (Tailscale) | Tailscale VPN |
 | Vaultwarden | https://vault.bapttf.com | Public |
 | JujuDB | https://jujudb.bapttf.com | Public |
-| Vulcain | https://vulcain.bapttf.com | Public (Authelia, group:family) |
+| Vulcain | https://vulcain.bapttf.com | Public (Authelia, group:family or group:vulcain) |
 | Bifrost (LLM gateway) | https://bifrost (Tailscale) | Tailscale VPN |
 | Infrastructure dashboards | https://dashboard.bapttf.com / https://dashboard (Tailscale) | Authelia (group:family) / Tailscale tag:monitoring |
 | Camille | https://camille.bapttf.com | Public (Authelia, group:family) |
@@ -1045,7 +1045,11 @@ Rotating `password` or `session-secret` invalidates every session.
 
 ## Authelia OIDC
 
-Authelia is the OIDC provider for Immich and Vikunja. Do **not** add the Authelia forwardAuth middleware on these apps — that would cause double authentication.
+Authelia is the OIDC provider for Immich, Vikunja and Vulcain.
+Immich and Vikunja use `family_only`. Do **not** add ForwardAuth to these two apps.
+
+For Vulcain-only access, add the user to `vulcain` in LLDAP. Other group memberships still grant their own permissions.
+Both ForwardAuth and the `vulcain_access` OIDC policy accept `vulcain` or `family`.
 
 OIDC client registrations live in Git. The secrets below do not: create them in Infisical **before** Authelia syncs a new client, or Authelia will fail to start.
 
@@ -1080,7 +1084,7 @@ authelia crypto hash generate pbkdf2 --password "$CLIENT_SECRET"
 Immich: store the plaintext in `/immich` as `oauth-client-secret` (injected into the Immich config file) and the hash in `/authelia` as `immich-oidc-client-secret-hash`. Authelia only reads the hash.  
 Vikunja: store plaintext in `/vikunja` `oidc-client-secret` and the hash in `/authelia` `vikunja-oidc-client-secret-hash`.
 
-Vulcain: `/vulcain` `oidc-client-secret` and `/authelia` `vulcain-oidc-client-secret-hash`. The confidential client uses `family_only`, PKCE S256, `client_secret_basic` and `https://vulcain.bapttf.com/auth/callback`. The `vulcain-oidc` service selects only `auth: oidc` pods. Keep ForwardAuth on the original service until the application and OIDC sign-in have been verified.
+Vulcain: `/vulcain` `oidc-client-secret` and `/authelia` `vulcain-oidc-client-secret-hash`. The confidential client uses PKCE S256, `client_secret_basic` and `https://vulcain.bapttf.com/auth/callback`. The `vulcain-oidc` service selects only `auth: oidc` pods. Keep ForwardAuth on the original service until the application and OIDC sign-in have been verified.
 
 Authelia reads the hashes from the Infisical-managed `authelia-secrets` Kubernetes secret via the template filter.
 
@@ -1106,6 +1110,17 @@ kubectl -n authelia logs deploy/authelia --tail=50
 ```
 
 Test web login via the OAuth button on Immich, then test the mobile app (redirect URI `app.immich:///oauth-callback`).
+
+Check ForwardAuth with `vulcain` as the only group (`one_factor` for Vulcain, `deny` for Drive):
+
+```bash
+for host in vulcain drive; do
+  kubectl -n authelia exec deploy/authelia -- authelia access-control check-policy \
+    --config /config/configuration.yml --url "https://$host.bapttf.com/" --username policy-test --groups vulcain
+done
+```
+
+Test OIDC separately in a private window with a `vulcain`-only account: Vulcain should open, Immich and Vikunja should deny sign-in.
 
 ## Bifrost provider secrets
 

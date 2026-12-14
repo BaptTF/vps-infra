@@ -68,7 +68,9 @@ access_control:
       subject: "group:family"
     - domain: vulcain.bapttf.com
       policy: one_factor
-      subject: "group:family"
+      subject: &vulcain_groups
+        - - "group:family"
+        - - "group:vulcain"
     - domain: dashboard.bapttf.com
       policy: one_factor
       subject: "group:family"
@@ -117,12 +119,17 @@ identity_providers:
         rules:
           - policy: one_factor
             subject: "group:family"
+      vulcain_access:
+        default_policy: deny
+        rules:
+          - policy: one_factor
+            subject: *vulcain_groups
     clients:
       - client_id: vulcain
         client_name: Vulcain
         client_secret: '{{ secret "/config/secrets/vulcain-oidc-client-secret-hash" }}'
         public: false
-        authorization_policy: family_only
+        authorization_policy: vulcain_access
         consent_mode: pre-configured
         pre_configured_consent_duration: 1y
         require_pkce: true
