@@ -560,6 +560,16 @@
         ]
       },
       {
+        "id": "tailscale-alex",
+        "name": "tailscale-alex",
+        "value": "env.BIFROST_VK_TAILSCALE_ALEX",
+        "is_active": true,
+        "provider_configs": [
+          { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
+          { "provider": "helios", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ]
+      },
+      {
         "id": "some-roast",
         "name": "some-roast",
         "value": "env.BIFROST_VK_SOME_ROAST",
