@@ -120,6 +120,8 @@ spec:
                       path: immich-oidc-client-secret-hash
                     - key: vikunja-oidc-client-secret-hash
                       path: vikunja-oidc-client-secret-hash
+                    - key: vulcain-oidc-client-secret-hash
+                      path: vulcain-oidc-client-secret-hash
               - secret:
                   name: resend
                   items:

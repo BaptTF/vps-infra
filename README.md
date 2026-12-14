@@ -525,7 +525,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Alertmanager | https://alertmanager (Tailscale) | Tailscale VPN |
 | Vaultwarden | https://vault.bapttf.com | Public |
 | JujuDB | https://jujudb.bapttf.com | Public |
-| Vulcain | https://vulcain.bapttf.com | Public (Authelia) |
+| Vulcain | https://vulcain.bapttf.com | Public (Authelia, group:family) |
 | Bifrost (LLM gateway) | https://bifrost (Tailscale) | Tailscale VPN |
 | Infrastructure dashboards | https://dashboard.bapttf.com / https://dashboard (Tailscale) | Authelia (group:family) / Tailscale tag:monitoring |
 | Camille | https://camille.bapttf.com | Public (Authelia, group:family) |
@@ -1060,6 +1060,7 @@ In project `infrastructure`, environment `prod`, path `/authelia`, add:
 | `oidc-jwks-private-key` | RSA 2048 private key PEM (`openssl genrsa 2048`) |
 | `immich-oidc-client-secret-hash` | pbkdf2 hash of the Immich client secret (for Authelia) |
 | `vikunja-oidc-client-secret-hash` | pbkdf2 hash of the Vikunja client secret (for Authelia) |
+| `vulcain-oidc-client-secret-hash` | PBKDF2 digest of Vulcain’s client secret |
 
 Path `/vikunja`:
 
@@ -1079,7 +1080,9 @@ authelia crypto hash generate pbkdf2 --password "$CLIENT_SECRET"
 Immich: store the plaintext in `/immich` as `oauth-client-secret` (injected into the Immich config file) and the hash in `/authelia` as `immich-oidc-client-secret-hash`. Authelia only reads the hash.  
 Vikunja: store plaintext in `/vikunja` `oidc-client-secret` and the hash in `/authelia` `vikunja-oidc-client-secret-hash`.
 
-After ArgoCD syncs, Authelia reads hashes from the `authelia-secrets` Kubernetes secret via the template filter.
+Vulcain: `/vulcain` `oidc-client-secret` and `/authelia` `vulcain-oidc-client-secret-hash`. The confidential client uses `family_only`, PKCE S256, `client_secret_basic` and `https://vulcain.bapttf.com/auth/callback`. The `vulcain-oidc` service selects only `auth: oidc` pods. Keep ForwardAuth on the original service until the application and OIDC sign-in have been verified.
+
+Authelia reads the hashes from the Infisical-managed `authelia-secrets` Kubernetes secret via the template filter.
 
 ### 2. Configure Immich OAuth (one-time admin setup)
 
