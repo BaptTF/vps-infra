@@ -133,4 +133,32 @@ spec:
           annotations:
             summary: "Job failed to complete."
             description: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed to complete. Removing the failed job after investigation should clear this alert."
+    # Replaces the kube-prometheus-stack default NodeSystemSaturation rule.
+    # Linux counts SMB/CIFS D-state waits (Immich IntegrityService, restic SMB
+    # backups) in node_load1 even when the node is 80%+ idle. Require actual
+    # non-idle CPU (user+system+iowait+softirq+steal) above 70% alongside load.
+    - name: node-exporter-saturation
+      rules:
+        - alert: NodeSystemSaturation
+          expr: |
+            (
+              node_load1{job="node-exporter"}
+              /
+              count without (cpu, mode) (node_cpu_seconds_total{job="node-exporter", mode="idle"})
+              > 2
+            )
+            and
+            (
+              sum without (mode) (
+                avg without (cpu) (
+                  rate(node_cpu_seconds_total{job="node-exporter", mode!="idle"}[5m])
+                )
+              ) > 0.70
+            )
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "System saturated, load per core is very high."
+            description: "System load per core at {{ $labels.instance }} has been above 2 with CPU > 70% busy for 15 minutes (currently {{ $value | printf \"%.2f\" }})."
 

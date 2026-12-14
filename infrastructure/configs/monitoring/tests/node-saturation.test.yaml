@@ -1,0 +1,51 @@
+# Run from infrastructure/configs/monitoring:
+#   yq '.spec' prometheusrules.yaml > /tmp/cluster-apps-rules.yaml
+#   promtool test rules tests/node-saturation.test.yaml
+rule_files:
+  - /tmp/cluster-apps-rules.yaml
+
+evaluation_interval: 1m
+
+tests:
+  # High load from SMB/CIFS D-state waits while CPU is mostly idle must not fire.
+  - interval: 1m
+    input_series:
+      - series: 'node_load1{job="node-exporter", instance="100.127.213.54:9100"}'
+        values: '65x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="0", mode="idle"}'
+        values: '0+48x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="0", mode="user"}'
+        values: '0+12x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="1", mode="idle"}'
+        values: '0+48x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="1", mode="user"}'
+        values: '0+12x30'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: NodeSystemSaturation
+        exp_alerts: []
+
+  # High load with actual CPU > 70% busy for 15m still fires.
+  - interval: 1m
+    input_series:
+      - series: 'node_load1{job="node-exporter", instance="100.127.213.54:9100"}'
+        values: '8x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="0", mode="idle"}'
+        values: '0+12x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="0", mode="user"}'
+        values: '0+48x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="1", mode="idle"}'
+        values: '0+12x30'
+      - series: 'node_cpu_seconds_total{job="node-exporter", instance="100.127.213.54:9100", cpu="1", mode="user"}'
+        values: '0+48x30'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: NodeSystemSaturation
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: node-exporter
+              instance: 100.127.213.54:9100
+            exp_annotations:
+              summary: "System saturated, load per core is very high."
+              description: "System load per core at 100.127.213.54:9100 has been above 2 with CPU > 70% busy for 15 minutes (currently 4.00)."

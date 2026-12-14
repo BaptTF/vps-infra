@@ -301,6 +301,9 @@ defaultRules:
     # Replaced in prometheusrules.yaml, excluding k8up Backup Jobs.
     KubeJobFailed: true
     KubeJobNotCompleted: true
+    # Replaced in prometheusrules.yaml to ignore SMB/CIFS D-state load spikes
+    # (Immich integrity checks, restic SMB backups) when CPU is mostly idle.
+    NodeSystemSaturation: true
 
 prometheus-node-exporter:
   service:
