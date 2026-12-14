@@ -44,7 +44,7 @@ spec:
               mountPath: /opt/data
       containers:
         - name: hermes-lya
-          image: ghcr.io/rjullien/hermes-lya-config:v2026.12.7 # {"$imagepolicy": "flux-system:hermes-lya"}
+          image: ghcr.io/rjullien/hermes-lya-config:v2026.12.14 # {"$imagepolicy": "flux-system:hermes-lya"}
           securityContext:
             allowPrivilegeEscalation: false
           args: ["gateway", "run"]
