@@ -108,7 +108,6 @@ spec:
               cpu: 10m
               memory: 64Mi
             limits:
-              cpu: 500m
               memory: 512Mi
         - name: ai-usage-exporter
           image: ghcr.io/bapttf/ai-usage-exporter:latest@sha256:8dd2a2bb9bfa9c41900e194e4bc194869a01bbc6dc668e797dc1f70b95620771 # {"$imagepolicy": "flux-system:ai-usage-exporter"}
