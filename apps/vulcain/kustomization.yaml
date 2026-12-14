@@ -1,11 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-images:
-  - name: ghcr.io/bapttf/vulcain
-    newTag: latest
-    digest: sha256:5472f3c60bd69e1a68170640b75ff643dc84cb07984b99084d0dff657cb55460
-
 resources:
   - namespace.yaml
   - infisical-secret.yaml

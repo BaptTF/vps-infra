@@ -16,6 +16,7 @@ spec:
     metadata:
       labels:
         app: vulcain
+        auth: oidc
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -39,6 +40,19 @@ spec:
             # VULCAIN_PORT=tcp://<ip>:7331, que l'app essaie de parser en nombre
             - name: VULCAIN_PORT
               value: "7331"
+            - name: VULCAIN_AUTH
+              value: oidc
+            - name: VULCAIN_PUBLIC_URL
+              value: https://vulcain.bapttf.com
+            - name: VULCAIN_OIDC_ISSUER
+              value: https://auth.bapttf.com
+            - name: VULCAIN_OIDC_CLIENT_ID
+              value: vulcain
+            - name: VULCAIN_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: vulcain-oidc
+                  key: oidc-client-secret
             # Virtual key Bifrost, référencée par llm.provider.apiKey: "${BIFROST_API_KEY}"
             # dans /data/.vulcain/config/config.json (PVC)
             - name: BIFROST_API_KEY
@@ -58,14 +72,14 @@ spec:
               cpu: "1"
           livenessProbe:
             httpGet:
-              path: /api/meta
+              path: /healthz
               port: 7331
             initialDelaySeconds: 15
             periodSeconds: 30
             timeoutSeconds: 5
           readinessProbe:
             httpGet:
-              path: /api/meta
+              path: /api/health/ready
               port: 7331
             initialDelaySeconds: 5
             periodSeconds: 10
