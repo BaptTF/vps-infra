@@ -531,7 +531,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Camille | https://camille.bapttf.com | Public (Authelia, group:family) |
 | Alex | https://alex.bapttf.com | Public (Authelia, group:family) |
 | Maison Roquefort | https://maison.bapttf.com | Public (Authelia, group:family) |
-| Hardware | https://hardware.bapttf.com | Public (Authelia, group:family) |
+| Hardware | https://hardware.bapttf.com | Public |
 | Home Assistant (Roquefort) | https://ha.bapttf.com | Public (Home Assistant login) |
 | Home Assistant (Eyguians) | https://eyguians.bapttf.com | Public (Home Assistant login) |
 
@@ -892,9 +892,9 @@ Image `ghcr.io/bapttf/maison-roquefort`, privée, construite par GitHub Actions 
 
 ## Hardware (hardware.bapttf.com)
 
-Site statique de documentation, listes d'achats et guides de montage pour les projets hardware et domotique DIY, repo privé `BaptTF/hardware` (SvelteKit statique servi par `static-web-server` sur 8080).
+Site statique public de documentation, listes d'achats et guides de montage pour les projets hardware et domotique DIY, repo public `BaptTF/hardware` (SvelteKit statique servi par `static-web-server` sur 8080).
 
-Image privée `ghcr.io/bapttf/hardware` publiée par GitHub Actions sur push `main`. Flux vérifie le digest de `latest` toutes les 30 s (`ImagePolicy/hardware`) et le fixe dans `apps/hardware/deployment.yaml`. Le scan complet des tags reste à 5 min. Pull secret depuis Infisical `/github/b`. Protégé par Authelia (`group:family`). NetworkPolicy : ingress depuis Traefik uniquement, aucun egress.
+Image publique `ghcr.io/bapttf/hardware` publiée par GitHub Actions sur push `main`. Flux vérifie le digest de `latest` toutes les 30 s (`ImagePolicy/hardware`) et le fixe dans `apps/hardware/deployment.yaml`. Le scan complet des tags reste à 5 min. Accès public (sans Authelia). NetworkPolicy : ingress depuis Traefik uniquement, aucun egress.
 
 ---
 

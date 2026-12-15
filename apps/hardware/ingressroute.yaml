@@ -9,9 +9,6 @@ spec:
   routes:
     - match: Host(`hardware.bapttf.com`)
       kind: Rule
-      middlewares:
-        - name: forwardauth-authelia
-          namespace: authelia
       services:
         - name: hardware
           port: 80
