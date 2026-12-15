@@ -40,6 +40,7 @@ prometheus:
     additionalScrapeConfigs:
       - job_name: homeassistant
         scrape_interval: 60s
+        scrape_timeout: 30s
         metrics_path: /api/prometheus
         scheme: http
         bearer_token_file: /etc/prometheus/secrets/monitoring-scrape-auth/HA_TOKEN
@@ -50,6 +51,7 @@ prometheus:
               env: home
       - job_name: homeassistant-livebox
         scrape_interval: 60s
+        scrape_timeout: 30s
         metrics_path: /api/prometheus
         scheme: http
         bearer_token_file: /etc/prometheus/secrets/monitoring-scrape-auth/HA_CAM_TOKEN
@@ -71,6 +73,7 @@ prometheus:
               env: eyg
       - job_name: homeassistant-appart
         scrape_interval: 60s
+        scrape_timeout: 30s
         metrics_path: /api/prometheus
         scheme: http
         bearer_token_file: /etc/prometheus/secrets/monitoring-scrape-auth/HA_APPART_TOKEN

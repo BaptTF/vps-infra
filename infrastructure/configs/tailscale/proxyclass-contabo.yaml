@@ -1,0 +1,12 @@
+# Pin Tailscale egress proxies for latency-sensitive targets (e.g. Home Assistant
+# scrapes) to Contabo, colocating them with Prometheus and closer to DERP par
+# (~12 ms vs ~91 ms from Helsinki).
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: contabo
+spec:
+  statefulSet:
+    pod:
+      nodeSelector:
+        kubernetes.io/hostname: vmi2735515.contaboserver.net

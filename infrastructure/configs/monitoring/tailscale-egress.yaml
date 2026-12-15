@@ -8,6 +8,7 @@ metadata:
   namespace: monitoring
   annotations:
     tailscale.com/tailnet-fqdn: homeassistant.tail4c7c90.ts.net
+    tailscale.com/proxy-class: contabo
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   type: ExternalName
@@ -24,6 +25,7 @@ metadata:
   namespace: monitoring
   annotations:
     tailscale.com/tailnet-fqdn: homeassistant-livebox.tail4c7c90.ts.net
+    tailscale.com/proxy-class: contabo
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   type: ExternalName
@@ -40,6 +42,7 @@ metadata:
   namespace: monitoring
   annotations:
     tailscale.com/tailnet-fqdn: homeassistant-eyg.tail4c7c90.ts.net
+    tailscale.com/proxy-class: contabo
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   type: ExternalName
@@ -56,6 +59,7 @@ metadata:
   namespace: monitoring
   annotations:
     tailscale.com/tailnet-fqdn: homeassistant-appart.tail4c7c90.ts.net
+    tailscale.com/proxy-class: contabo
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   type: ExternalName

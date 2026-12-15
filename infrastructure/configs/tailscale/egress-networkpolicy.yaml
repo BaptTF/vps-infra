@@ -6,6 +6,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: home-assistant-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchExpressions:
@@ -33,6 +34,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: monitoring-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchExpressions:
@@ -70,6 +72,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: nas-proxy-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchLabels:
@@ -98,6 +101,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: alex-site-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchLabels:
@@ -127,6 +131,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: maison-roquefort-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchLabels:
@@ -150,6 +155,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: bifrost-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchLabels:
@@ -173,6 +179,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: bifrost-ha-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchExpressions:
@@ -200,6 +207,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: immich-ml-egress
+  namespace: tailscale
 spec:
   podSelector:
     matchLabels:
@@ -228,6 +236,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: egress-wireguard
+  namespace: tailscale
 spec:
   podSelector:
     matchExpressions:
