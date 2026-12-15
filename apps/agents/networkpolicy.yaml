@@ -117,6 +117,12 @@ spec:
               app: vulcain
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: vulcain-legacy
+          podSelector:
+            matchLabels:
+              app: vulcain-legacy
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: tailscale
           podSelector:
             matchLabels:
@@ -175,6 +181,12 @@ spec:
           podSelector:
             matchLabels:
               app: vulcain
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: vulcain-legacy
+          podSelector:
+            matchLabels:
+              app: vulcain-legacy
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: mcps

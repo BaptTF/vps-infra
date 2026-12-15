@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulcain-legacy
+  namespace: vulcain-legacy
+spec:
+  selector:
+    app: vulcain-legacy
+  ports:
+    - port: 7331
+      targetPort: 7331

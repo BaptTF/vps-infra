@@ -526,6 +526,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Vaultwarden | https://vault.bapttf.com | Public |
 | JujuDB | https://jujudb.bapttf.com | Public |
 | Vulcain | https://vulcain.bapttf.com | Public (Authelia, group:family or group:vulcain) |
+| Vulcain (legacy, pinned `sha-f66dc3b`) | https://vulcain-legacy.bapttf.com | Public (Authelia ForwardAuth, group:family) |
 | Bifrost (LLM gateway) | https://bifrost (Tailscale) | Tailscale VPN |
 | Infrastructure dashboards | https://dashboard.bapttf.com / https://dashboard (Tailscale) | Authelia (group:family) / Tailscale tag:monitoring |
 | Camille | https://camille.bapttf.com | Public (Authelia, group:family) |
@@ -570,7 +571,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -590,7 +591,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 
 | uid | Containers |
 |---|---|
-| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, openbot, `mcps` (`brave`, `google-baptiste`, `google-leo`, `google-rene`, `osm`, `searxng`, `ssh-ha`, `ssh-ha-eyg`, `ssh-nas`, `immich-baptiste`, `immich-famille`) |
+| 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, vulcain-legacy, openbot, `mcps` (`brave`, `google-baptiste`, `google-leo`, `google-rene`, `osm`, `searxng`, `ssh-ha`, `ssh-ha-eyg`, `ssh-nas`, `immich-baptiste`, `immich-famille`) |
 | 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
@@ -773,6 +774,7 @@ k8up only backs up a PVC annotated `k8up.io/backup: "true"`:
 | `vikunja-files` | `vikunja` | `/k3s` |
 | `vaultwarden-data` | `vaultwarden` | `/k3s` |
 | `vulcain-data` | `vulcain` | `/k3s` |
+| `vulcain-legacy-data` | `vulcain-legacy` | `/k3s` |
 | `gowa-storage` | `gowa` | `/k3s` |
 | `assisted-teacher-workspace` | `assisted-teacher` | `/k3s` |
 | `openbot-data` | `openbot` | `/k3s` |

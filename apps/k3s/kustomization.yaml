@@ -24,3 +24,4 @@ resources:
   - vaultwarden.yaml
   - vikunja.yaml
   - vulcain.yaml
+  - vulcain-legacy.yaml
