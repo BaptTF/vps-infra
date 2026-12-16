@@ -1233,7 +1233,7 @@ The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. 
 | `talos-cdp` | Tailscale sidecar (`tag:agents`, `/agents/hermes-leo/tailscale`) | Tailscale control plane / DERP (443) & WireGuard UDP (`talos` CDP) |
 | `immich-baptiste` | `/mcps/immich` (`IMMICH_API_KEY_BAPTISTE`) | `immich` server (`2283`) |
 | `immich-famille` | `/mcps/immich` (`IMMICH_API_KEY_FAMILLE`) | `immich` server (`2283`) |
-| `stm-taxibus` | `/mcps` (`STM_EMAIL`, `STM_PASSWORD`, `STM_MORNING_*`, `STM_EVENING_*`) | Public IPv4 HTTPS (`taxicollectif.stm.info`) |
+| `stm-taxibus` | `/mcps/stm-taxibus` (`STM_EMAIL`, `STM_PASSWORD`, `STM_MORNING_*`, `STM_EVENING_*`) | Public IPv4 HTTPS (`taxicollectif.stm.info`) |
 
 ### Bifrost routing weights
 

@@ -38,7 +38,7 @@ spec:
               containerPort: 8080
               protocol: TCP
           envFrom:
-            # Credentials and route stops from Infisical /mcps:
+            # Credentials and route stops from Infisical /mcps/stm-taxibus:
             # STM_EMAIL, STM_PASSWORD, STM_MORNING_{ADP,ADS,LID,LABEL}, STM_EVENING_{ADP,ADS,LID,LABEL}
             - secretRef:
                 name: stm-taxibus-secret
