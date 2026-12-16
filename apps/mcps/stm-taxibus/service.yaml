@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stm-taxibus
+  labels:
+    app: stm-taxibus
+spec:
+  selector:
+    app: stm-taxibus
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

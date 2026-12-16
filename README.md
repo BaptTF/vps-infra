@@ -595,7 +595,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast, `mcps` (`tricount`, `kubernetes`, `loki`) |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry), `mcps` (`prometheus`) |
 
 What breaks when an image moves to non-root:
@@ -1153,9 +1153,8 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios`; same MCPs as `tailscale-baptiste` |
-| `grokbot-tricount` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCP client `tricount`, read-only tools (`connect_tricount`, `list_tricounts`, `get_tricount_summary`, `list_expenses`, `get_member_detail`) |
-| `grokbot-sre` | Grok Bot SRE (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; read-only MCPs `kubernetes`, `prometheus`, `loki` (Code Mode) |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `google_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp` |
+| `grokbot-b` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCPs: `tricount` (RO), `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `stm_taxibus` |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `google_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp`, `stm_taxibus` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Lya |
 | `tailscale-alex` | Alex, through the Tailscale ingress | `opencode-go`, `helios` |
 
@@ -1234,6 +1233,7 @@ The shared NetworkPolicy admits only Bifrost on TCP 8080 and allows DNS egress. 
 | `talos-cdp` | Tailscale sidecar (`tag:agents`, `/agents/hermes-leo/tailscale`) | Tailscale control plane / DERP (443) & WireGuard UDP (`talos` CDP) |
 | `immich-baptiste` | `/mcps/immich` (`IMMICH_API_KEY_BAPTISTE`) | `immich` server (`2283`) |
 | `immich-famille` | `/mcps/immich` (`IMMICH_API_KEY_FAMILLE`) | `immich` server (`2283`) |
+| `stm-taxibus` | `/mcps` (`STM_EMAIL`, `STM_PASSWORD`, `STM_MORNING_*`, `STM_EVENING_*`) | Public IPv4 HTTPS (`taxicollectif.stm.info`) |
 
 ### Bifrost routing weights
 

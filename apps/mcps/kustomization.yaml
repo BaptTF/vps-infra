@@ -21,6 +21,7 @@ resources:
   - ssh-ha
   - ssh-ha-eyg
   - ssh-nas
+  - stm-taxibus
   - talos-cdp
   - tricount
   - weather

@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stm-taxibus
+  labels:
+    app: stm-taxibus
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stm-taxibus
+  template:
+    metadata:
+      labels:
+        app: stm-taxibus
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: stm-taxibus
+          image: ghcr.io/bapttf/stm-taxibus-mcp:latest # {"$imagepolicy": "flux-system:stm-taxibus-mcp"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            # Credentials and route stops from Infisical /mcps:
+            # STM_EMAIL, STM_PASSWORD, STM_MORNING_{ADP,ADS,LID,LABEL}, STM_EVENING_{ADP,ADS,LID,LABEL}
+            - secretRef:
+                name: stm-taxibus-secret
+          env:
+            - name: PORT
+              value: "8080"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 24Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi

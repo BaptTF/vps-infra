@@ -250,6 +250,13 @@
         "auth_type": "none",
         "tools_to_execute": ["*"],
         "is_code_mode_client": false
+      },
+      {
+        "name": "stm_taxibus",
+        "connection_type": "http",
+        "connection_string": "http://stm-taxibus.mcps.svc.cluster.local:8080/mcp",
+        "auth_type": "none",
+        "tools_to_execute": ["*"]
       }
     ]
   },
@@ -537,7 +544,8 @@
           { "mcp_client_name": "talos_cdp", "tools_to_execute": ["*"] },
           { "mcp_client_name": "camofox", "tools_to_execute": ["*"] },
           { "mcp_client_name": "camofox_ca", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "stm_taxibus", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -623,28 +631,20 @@
         ]
       },
       {
-        "id": "grokbot-tricount",
-        "name": "grokbot-tricount",
-        "value": "env.BIFROST_VK_GROKBOT_TRICOUNT",
+        "id": "grokbot-b",
+        "name": "grokbot-b",
+        "value": "env.BIFROST_VK_GROKBOT_B",
         "is_active": true,
         "provider_configs": [],
         "mcp_configs": [
           {
             "mcp_client_name": "tricount",
             "tools_to_execute": ["connect_tricount", "list_tricounts", "get_tricount_summary", "list_expenses", "get_member_detail"]
-          }
-        ]
-      },
-      {
-        "id": "grokbot-sre",
-        "name": "grokbot-sre",
-        "value": "env.BIFROST_VK_GROKBOT_SRE",
-        "is_active": true,
-        "provider_configs": [],
-        "mcp_configs": [
+          },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "prometheus", "tools_to_execute": ["alertmanagers", "build_info", "config", "docs_list", "docs_read", "docs_search", "exemplar_query", "flags", "healthy", "label_names", "label_values", "list_alerts", "list_rules", "list_targets", "metric_metadata", "query", "range_query", "ready", "runtime_info", "series", "targets_metadata", "tsdb_stats", "wal_replay_status"] },
-          { "mcp_client_name": "loki", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "loki", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "stm_taxibus", "tools_to_execute": ["*"] }
         ]
       }
     ],
