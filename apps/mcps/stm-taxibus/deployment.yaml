@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: stm-taxibus
-          image: ghcr.io/bapttf/stm-taxibus-mcp:latest # {"$imagepolicy": "flux-system:stm-taxibus-mcp"}
+          image: ghcr.io/bapttf/stm-taxibus-mcp:latest@sha256:c029e5b70d8acf476c984d373bcbcd36f6cce880d536e6143fef23072167ff4b # {"$imagepolicy": "flux-system:stm-taxibus-mcp"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
