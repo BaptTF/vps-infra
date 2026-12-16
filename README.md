@@ -1195,7 +1195,7 @@ The shared server uses a 512 MiB Node old-space limit inside the 3 GiB container
 
 Clients use Bifrost `/mcp` with their [virtual key](#virtual-keys). `/v1/mcp` is the separate administration endpoint, blocked on the Tailscale ingress.
 In `apps/agents/bifrost/bifrost_config.json`, `mcp.client_configs` lists upstream servers and tools; `governance.virtual_keys[].mcp_configs` grants a subset to each client.
-Automatic tool injection into inference requests is off. Large MCP servers (`vikunja_*`, `ha_*`, `google_*`, `kubernetes`, `prometheus`, `loki`, `weather`, `github_*`) use Bifrost Code Mode (`is_code_mode_client: true`) so clients discover and call them through four meta-tools without bloating context windows. Hermes Léo, Léa and Lya discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
+Automatic tool injection into inference requests is off. All MCP servers except `context7` use Bifrost Code Mode (`is_code_mode_client: true`) so clients discover and call them through four meta-tools without bloating context windows. Hermes Léo, Léa and Lya discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
 
 Native and remote MCP upstreams:
 

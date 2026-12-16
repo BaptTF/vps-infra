@@ -21,7 +21,8 @@
         "connection_type": "http",
         "connection_string": "http://tricount.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["connect_tricount", "list_tricounts", "get_tricount_summary", "list_expenses", "get_member_detail"]
+        "tools_to_execute": ["connect_tricount", "list_tricounts", "get_tricount_summary", "list_expenses", "get_member_detail"],
+        "is_code_mode_client": true
       },
       {
         "name": "vikunja_baptiste",
@@ -53,7 +54,8 @@
         "connection_type": "http",
         "connection_string": "http://gowa.gowa.svc.cluster.local:3000/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "ha_home",
@@ -120,28 +122,32 @@
         "connection_string": "http://searxng.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.SEARXNG_MCP_AUTH" },
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "immich_baptiste",
         "connection_type": "http",
         "connection_string": "http://immich-baptiste.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "immich_famille",
         "connection_type": "http",
         "connection_string": "http://immich-famille.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "brave",
         "connection_type": "http",
         "connection_string": "http://brave.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "github_baptiste",
@@ -190,7 +196,8 @@
         "connection_type": "http",
         "connection_string": "http://osm.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       },
       {
         "name": "ssh_ha",
@@ -249,14 +256,15 @@
         "connection_string": "http://seerr.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
         "tools_to_execute": ["*"],
-        "is_code_mode_client": false
+        "is_code_mode_client": true
       },
       {
         "name": "stm_taxibus",
         "connection_type": "http",
         "connection_string": "http://stm-taxibus.mcps.svc.cluster.local:8080/mcp",
         "auth_type": "none",
-        "tools_to_execute": ["*"]
+        "tools_to_execute": ["*"],
+        "is_code_mode_client": true
       }
     ]
   },
