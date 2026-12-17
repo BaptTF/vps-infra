@@ -99,4 +99,4 @@ spec:
             name: vikunja-config
         - name: files
           persistentVolumeClaim:
-            claimName: vikunja-files
+            claimName: vikunja-storagebox
