@@ -67,6 +67,7 @@ spec:
               cpu: "3"
               memory: 3Gi
       volumes:
+        # Models are downloaded again after a reschedule.
         - name: model-cache
-          persistentVolumeClaim:
-            claimName: immich-machine-learning-cache
+          emptyDir:
+            sizeLimit: 10Gi

@@ -121,8 +121,6 @@ spec:
             - name: rendered-config
               mountPath: /config
               readOnly: true
-            - name: library
-              mountPath: /data
             - name: storagebox
               mountPath: /data/upload
               subPath: upload
@@ -138,6 +136,12 @@ spec:
             - name: storagebox
               mountPath: /data/thumbs
               subPath: thumbs
+            - name: storagebox
+              mountPath: /data/profile
+              subPath: profile
+            - name: storagebox
+              mountPath: /data/backups
+              subPath: backups
             - name: storagebox
               mountPath: /external/family
               subPath: family
@@ -194,9 +198,6 @@ spec:
             items:
               - key: api-key
                 path: api-key
-        - name: library
-          persistentVolumeClaim:
-            claimName: immich-library
         - name: storagebox
           persistentVolumeClaim:
             claimName: immich-storagebox

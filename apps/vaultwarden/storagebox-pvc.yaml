@@ -1,17 +1,15 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-library
-  namespace: immich
-  labels:
-    backup.bapttf.com/repository: k3s
+  name: vaultwarden-storagebox
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
     k8up.io/backup: "true"
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path
+    - ReadWriteMany
+  storageClassName: vaultwarden-storagebox
+  volumeName: vaultwarden-storagebox
   resources:
     requests:
-      storage: 100Gi
+      storage: 1Gi

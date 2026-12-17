@@ -6,7 +6,9 @@ namespace: vaultwarden
 resources:
   - namespace.yaml
   - infisical-secret.yaml
-  - pvc.yaml
+  - storagebox-infisical-secret.yaml
+  - storagebox-pv.yaml
+  - storagebox-pvc.yaml
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml

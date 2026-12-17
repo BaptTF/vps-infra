@@ -20,6 +20,7 @@ spec:
     - uid=1000
     - gid=1000
     - vers=3.1.1
+    - seal
     - cache=strict
     - noserverino
     - mfsymlinks

@@ -186,7 +186,7 @@ sudo sysctl -p /etc/sysctl.d/99-inotify.conf
 
 ### CIFS utilities (required on nodes mounting SMB storage)
 
-Immich stores cold originals on a Hetzner Storage Box mounted over SMB via `csi-driver-smb`. Every node that can run Immich or FileBrowser must have the CIFS mount helper installed.
+Immich stores cold originals on a Hetzner Storage Box mounted over SMB via `csi-driver-smb`. Every node that can run Immich, FileBrowser, archive-index or Vaultwarden must have the CIFS mount helper installed. All Storage Box PVs mount with `seal` (SMB 3 encryption): from `contabo` the traffic crosses the Internet.
 
 ```bash
 apt-get update
@@ -767,19 +767,18 @@ k8up only backs up a PVC annotated `k8up.io/backup: "true"`:
 
 | PVC | Namespace | Repository |
 |-----|-----------|------------|
-| `immich-library` | `immich` | `/k3s` |
 | `immich-storagebox` | `immich` | `/k3s/photos` |
 | `immich-archives` | `immich` | `/k3s/archives` |
 | `hermes-lea-data`, `hermes-lya-data`, `hermes-leo-data` | `openclaw` | `/k3s` |
 | `vikunja-files` | `vikunja` | `/k3s` |
-| `vaultwarden-data` | `vaultwarden` | `/k3s` |
+| `vaultwarden-storagebox` | `vaultwarden` | `/k3s` |
 | `vulcain-data` | `vulcain` | `/k3s` |
 | `vulcain-legacy-data` | `vulcain-legacy` | `/k3s` |
 | `gowa-storage` | `gowa` | `/k3s` |
 | `assisted-teacher-workspace` | `assisted-teacher` | `/k3s` |
 | `openbot-data` | `openbot` | `/k3s` |
 
-Caches (Immich machine-learning, Prometheus, Loki), Authelia sessions (`authelia-valkey`), and the CNPG data directories are left out. `hermes-leo-data` is the Hermes Leo volume. `immich-library` and `immich-storagebox` carry `backup.bapttf.com/repository` so each schedule takes only its own volume. Schedules run between 02:00 and 04:00 UTC. Prune and check are not scheduled in the cluster: the listener k8up uses is append-only. The Pi prunes `/k3s` only.
+Caches (Immich machine-learning, Prometheus, Loki), Authelia sessions (`authelia-valkey`), and the CNPG data directories are left out. `hermes-leo-data` is the Hermes Leo volume. `immich-storagebox` carries `backup.bapttf.com/repository` so each schedule takes only its own volume. Schedules run between 02:00 and 04:00 UTC. Prune and check are not scheduled in the cluster: the listener k8up uses is append-only. The Pi prunes `/k3s` only.
 
 On the NAS the repositories live under `/volume1/homes/Baptiste/restic/k3s/`: `k3s`, `photos` and `archives` for the three repositories above. Sizes (November 2026): 72 GiB, 583 GiB and 602 GiB, with 566 GiB free on the volume. Nothing prunes `photos` or `archives`: they only grow.
 
@@ -1012,16 +1011,17 @@ Family file management runs on FileBrowser Quantum at `https://drive.bapttf.com`
 
 v2 keeps its database as SQLite at `/home/filebrowser/data/database.sqlite` on PVC `filebrowser-data`. The first start imports the v1 BoltDB file `database.db` and does not modify it. Leave that file in place while `server.database.migrateFrom` is set: v2 exits if the path is missing.
 
-Immich keeps almost nothing on the local disk. The split is defined by the `volumeMounts` of `workloads/immich/server/api.yaml`, not by the PVCs:
-
-- Local PVC `immich-library` (local-path, 100 Gi): `/data/backups` (database dumps) and `/data/profile` (avatars); the other directories are empty mount points
-- Storage Box PVC `immich-storagebox`: `/data/upload`, `/data/library`, `/data/family`, `/external/family`, and also `/data/thumbs` and `/data/encoded-video`
+Immich keeps nothing on the local disk, so its pods can run on any node. Storage Box PVC `immich-storagebox` holds every media folder through `subPath` mounts (`workloads/immich/server/api.yaml`): `/data/upload`, `/data/library`, `/data/thumbs`, `/data/encoded-video`, `/data/profile`, `/data/backups` (database dumps), `/data/family` and `/external/family`. The machine-learning model cache is an `emptyDir` (10 Gi limit), downloaded again after a reschedule.
 
 Thumbnails and transcoded videos therefore live on the Storage Box too: about 488 000 `preview`/`thumbnail` files, roughly 114 GiB. They are small files behind an SMB round trip, so anything that walks `/data/thumbs` pays ~36 ms per file — a full `find` there takes hours. Only `thumbs` is left out of the k8up backup (Immich regenerates it).
 
 Storage Box PV `immich-storagebox` (`workloads/immich/server/storagebox-pv.yaml`): sub-account `u619007-sub1`, Hetzner base directory `/immich`, SMB source `//u619007-sub1.your-storagebox.de/u619007-sub1`. Credentials in Infisical `infrastructure`/`prod`, path `/immich/storagebox` (`username`, `password`). `csi-driver-smb` cannot read `source` from a Secret, so it is committed.
 
 Sorted photos are an Immich external library, import path `/external/family/library` (Immich rejects paths under its media root `/data`). Do not sort files already indexed by Immich via FileBrowser: move photos in `inbox` before scanning. Immich native upload folders (`/data/upload`, `/data/library`) are not exposed in FileBrowser.
+
+## Vaultwarden data
+
+Vaultwarden keeps its database in CNPG (`postgres-cluster`). `/data` (`rsa_key.pem`, `attachments/`, `sends/`, `icon_cache/`) is PVC `vaultwarden-storagebox` on the Storage Box: sub-account `u619007-sub4`, base directory `/vaultwarden`, SMB with External Reachability. Credentials in Infisical `infrastructure`/`prod`, path `/vaultwarden/storagebox` (`username`, `password`), synced to the `vaultwarden` namespace only.
 
 ### NAS archives (Immich external libraries)
 
