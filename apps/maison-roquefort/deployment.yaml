@@ -55,6 +55,14 @@ spec:
                   name: maison-roquefort-ha-secret
                   key: HA_TOKEN
                   optional: true
+            - name: ALEXA_SKILL_ID
+              valueFrom:
+                secretKeyRef:
+                  name: maison-roquefort-ha-secret
+                  key: ALEXA_SKILL_ID
+                  optional: true
+            - name: HA_CONVERSATION_AGENT
+              value: conversation.opencode_go_claude_haiku_5_5
           livenessProbe:
             httpGet:
               path: /health

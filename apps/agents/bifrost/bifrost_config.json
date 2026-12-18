@@ -604,6 +604,15 @@
         ]
       },
       {
+        "id": "ha-roquefort",
+        "name": "ha-roquefort",
+        "value": "env.BIFROST_VK_HA_ROQUEFORT",
+        "is_active": true,
+        "provider_configs": [
+          { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
+        ]
+      },
+      {
         "id": "openbot",
         "name": "openbot",
         "value": "env.BIFROST_VK_OPENBOT",
