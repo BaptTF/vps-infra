@@ -5,6 +5,22 @@ metadata:
   namespace: vulcain
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
+    k8up.io/backup: "false"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vulcain-zeus
+  namespace: vulcain
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
     k8up.io/backup: "true"
 spec:
   accessModes:

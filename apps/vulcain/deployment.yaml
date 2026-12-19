@@ -19,6 +19,8 @@ spec:
         auth: oidc
     spec:
       automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: debian-16gb-hel1-2
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -87,4 +89,4 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: vulcain-data
+            claimName: vulcain-zeus

@@ -772,7 +772,7 @@ k8up only backs up a PVC annotated `k8up.io/backup: "true"`:
 | `hermes-lea-data`, `hermes-lya-data`, `hermes-leo-data` | `openclaw` | `/k3s` |
 | `vikunja-storagebox` | `vikunja` | `/k3s` |
 | `vaultwarden-storagebox` | `vaultwarden` | `/k3s` |
-| `vulcain-data` | `vulcain` | `/k3s` |
+| `vulcain-zeus` | `vulcain` | `/k3s` |
 | `vulcain-legacy-data` | `vulcain-legacy` | `/k3s` |
 | `gowa-storagebox` | `gowa` | `/k3s` |
 | `assisted-teacher-workspace` | `assisted-teacher` | `/k3s` |
