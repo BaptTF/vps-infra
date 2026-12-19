@@ -186,7 +186,7 @@ sudo sysctl -p /etc/sysctl.d/99-inotify.conf
 
 ### CIFS utilities (required on nodes mounting SMB storage)
 
-Immich stores cold originals on a Hetzner Storage Box mounted over SMB via `csi-driver-smb`. Every node that can run Immich, FileBrowser, archive-index or Vaultwarden must have the CIFS mount helper installed. All Storage Box PVs mount with `seal` (SMB 3 encryption): from `contabo` the traffic crosses the Internet.
+Immich stores cold originals on a Hetzner Storage Box mounted over SMB via `csi-driver-smb`. Every node that can run Immich, FileBrowser, archive-index, Vaultwarden or Vikunja must have the CIFS mount helper installed. All Storage Box PVs mount with `seal` (SMB 3 encryption): from `contabo` the traffic crosses the Internet.
 
 ```bash
 apt-get update
@@ -1035,7 +1035,7 @@ Vaultwarden keeps its database in CNPG (`postgres-cluster`). `/data` (`rsa_key.p
 
 ## Vikunja files
 
-Vikunja keeps its database in CNPG (`postgres-cluster`). `/app/vikunja/files` is PVC `vikunja-storagebox` on the Storage Box: sub-account `u619007-sub5`, base directory `/vikunja`, SMB with `seal` and External Reachability. Credentials in Infisical `infrastructure`/`prod`, path `/vikunja/storagebox` (`username`, `password`), synced to the `vikunja` namespace only.
+Vikunja keeps its database in CNPG (`postgres-cluster`). `/app/vikunja/files` is PVC `vikunja-storagebox` on the Storage Box, provisioned by `infrastructure/configs/storagebox/vikunja.yaml` (base directory `vikunja`, SMB with `seal` and External Reachability, credentials in `flux-system/storagebox-vikunja-secret`).
 
 ## Old Contabo data backup
 

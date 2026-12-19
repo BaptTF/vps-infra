@@ -8,8 +8,9 @@ Cluster nodes communicate over Tailscale (WireGuard). Flannel VXLAN is used for 
 
 - `clusters/k3s/` -- Flux entrypoint: `flux-system/` (controllers + `GitRepository` + root `Kustomization`), `infrastructure.yaml`, `apps.yaml`, `image-automation.yaml`
 - `infrastructure/sources/` -- `HelmRepository` CRs (all in `flux-system`)
-- `infrastructure/controllers/` -- platform operators and Helm charts as `HelmRelease` CRs (Traefik, cert-manager, CNPG, Infisical, monitoring, Tailscale, k8up, kured, VPA, sealed-secrets, csi-driver-smb, system-upgrade)
-- `infrastructure/configs/` -- cluster configs and CRs that depend on operators (`ClusterIssuer`, CNPG `Cluster`/`Database`/`ObjectStore`, monitoring rules/monitors/longterm, CoreDNS partial SSA, Authelia, LLDAP, k8up schedules, optional `flux-webhook`)
+- `infrastructure/controllers/` -- platform operators and Helm charts as `HelmRelease` CRs (Traefik, cert-manager, CNPG, Infisical, monitoring, Tailscale, tofu-controller, k8up, kured, VPA, sealed-secrets, csi-driver-smb, system-upgrade)
+- `infrastructure/tofu/` -- reusable OpenTofu modules reconciled by `tofu-controller` (`storagebox-subaccount/` for Hetzner Storage Box sub-accounts)
+- `infrastructure/configs/` -- cluster configs and CRs that depend on operators (`ClusterIssuer`, CNPG `Cluster`/`Database`/`ObjectStore`, monitoring rules/monitors/longterm, CoreDNS partial SSA, Authelia, LLDAP, k8up schedules, `storagebox` `Terraform` CRs, optional `flux-webhook`)
 - `infrastructure/image-automation/` -- Flux `ImageRepository`, `ImagePolicy`, and `ImageUpdateAutomation` CRs for first-party apps and `some-roast`
 - `apps/` -- application workloads as Kustomize dirs (`apps/<name>/`) plus per-app Flux `Kustomization` CRs in `apps/k3s/`
 - `disable-apps/` -- parking lot for disabled apps. Move a Flux `Kustomization` CR out of `apps/k3s/` (and remove it from `apps/k3s/kustomization.yaml`) to disable it. PVCs carry `kustomize.toolkit.fluxcd.io/prune: disabled` so pruning never deletes volumes

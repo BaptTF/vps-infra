@@ -6,7 +6,6 @@ namespace: vikunja
 resources:
   - namespace.yaml
   - infisical-secret.yaml
-  - storagebox-infisical-secret.yaml
   - storagebox-pv.yaml
   - storagebox-pvc.yaml
   - deployment.yaml

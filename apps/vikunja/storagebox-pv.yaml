@@ -1,4 +1,6 @@
-# Dedicated Storage Box sub-account (base directory /vikunja), so the pod is not tied to a node.
+# Dedicated Storage Box sub-account (base directory vikunja), provisioned by
+# Flux tofu-controller (infrastructure/configs/storagebox/vikunja.yaml).
+# dir_mode=0775 / file_mode=0664 so k8up (uid 65532, gid 0) can read the PVC.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -14,8 +16,8 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: vikunja-storagebox
   mountOptions:
-    - dir_mode=0770
-    - file_mode=0660
+    - dir_mode=0775
+    - file_mode=0664
     - uid=1000
     - gid=1000
     - vers=3.1.1
@@ -27,7 +29,7 @@ spec:
     driver: smb.csi.k8s.io
     volumeHandle: vikunja-storagebox
     volumeAttributes:
-      source: //u619007-sub5.your-storagebox.de/u619007-sub5
+      source: ${source}
     nodeStageSecretRef:
-      name: vikunja-storagebox-secret
-      namespace: vikunja
+      name: storagebox-vikunja-secret
+      namespace: flux-system
