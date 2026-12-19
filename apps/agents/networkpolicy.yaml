@@ -151,6 +151,17 @@ spec:
     - Ingress
   ingress:
     - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/parent-resource: camofox-ca
+              tailscale.com/parent-resource-ns: openclaw
+      ports:
+        - protocol: TCP
+          port: 9377
+    - from:
         - podSelector:
             matchLabels:
               app: bifrost
