@@ -5,6 +5,9 @@
 service:
   spec:
     type: LoadBalancer
+    # Keep svclb traffic on the local Traefik pod when healthy, falling back to
+    # the other node during rolling updates or node drain.
+    trafficDistribution: PreferSameNode
 
 ports:
   web:
