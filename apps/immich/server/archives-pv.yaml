@@ -1,5 +1,5 @@
-# NAS photo import (/nas on Storage Box u619007), sub-account u619007-sub3 (base dir /nas).
-# Read-write: photos are sorted/deleted from Immich.
+# NAS photo import (nas/ on Storage Box u619007), managed by Flux tofu-controller
+# (infrastructure/configs/storagebox/archives.yaml). Read-write: photos are sorted/deleted from Immich.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -28,8 +28,8 @@ spec:
     driver: smb.csi.k8s.io
     volumeHandle: immich-archives
     volumeAttributes:
-      source: //u619007-sub3.your-storagebox.de/u619007-sub3
+      source: ${archives_source}
       subDir: archives
     nodeStageSecretRef:
-      name: immich-archives-secret
-      namespace: immich
+      name: storagebox-archives-secret
+      namespace: flux-system

@@ -4,6 +4,8 @@ metadata:
   name: archive-index
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: infra-storagebox
   interval: 10m
   retryInterval: 1m
   timeout: 5m
@@ -13,3 +15,7 @@ spec:
   path: ./apps/archive-index
   prune: true
   wait: true
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: storagebox-archives-secret

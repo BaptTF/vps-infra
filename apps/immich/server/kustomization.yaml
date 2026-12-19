@@ -3,10 +3,8 @@ kind: Kustomization
 
 resources:
   - infisical-secret.yaml
-  - storagebox-infisical-secret.yaml
   - storagebox-pv.yaml
   - storagebox-pvc.yaml
-  - archives-infisical-secret.yaml
   - archives-pv.yaml
   - archives-pvc.yaml
   - valkey-deployment.yaml

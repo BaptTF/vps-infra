@@ -1,5 +1,5 @@
-# Second mount of the NAS archives share (same SMB source as immich-archives).
-# The pod mounts it read-only. Credentials stay in the immich namespace.
+# Second mount of the NAS archives share (managed by infrastructure/configs/storagebox/archives.yaml).
+# The pod mounts it read-only. Credentials come from flux-system/storagebox-archives-secret.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -28,8 +28,8 @@ spec:
     driver: smb.csi.k8s.io
     volumeHandle: archive-index-archives
     volumeAttributes:
-      source: //u619007-sub3.your-storagebox.de/u619007-sub3
+      source: ${archives_source}
       subDir: archives
     nodeStageSecretRef:
-      name: immich-archives-secret
-      namespace: immich
+      name: storagebox-archives-secret
+      namespace: flux-system

@@ -1,3 +1,4 @@
+# Managed by Flux tofu-controller (infrastructure/configs/storagebox/immich.yaml).
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -26,7 +27,7 @@ spec:
     driver: smb.csi.k8s.io
     volumeHandle: immich-storagebox
     volumeAttributes:
-      source: //u619007-sub1.your-storagebox.de/u619007-sub1
+      source: ${immich_source}
     nodeStageSecretRef:
-      name: immich-storagebox-secret
-      namespace: immich
+      name: storagebox-immich-secret
+      namespace: flux-system

@@ -4,6 +4,8 @@ metadata:
   name: immich
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: infra-storagebox
   interval: 10m
   retryInterval: 1m
   timeout: 5m
@@ -13,3 +15,9 @@ spec:
   path: ./apps/immich
   prune: true
   wait: true
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: storagebox-immich-secret
+      - kind: Secret
+        name: storagebox-archives-secret
