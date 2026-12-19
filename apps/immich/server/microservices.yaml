@@ -24,6 +24,19 @@ spec:
         component: microservices
     spec:
       automountServiceAccountToken: false
+      # Prefer the node running immich-postgres while keeping the pod mobile.
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                namespaces:
+                  - cnpg-system
+                labelSelector:
+                  matchLabels:
+                    cnpg.io/cluster: immich-postgres
+                    cnpg.io/instanceRole: primary
+                topologyKey: kubernetes.io/hostname
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

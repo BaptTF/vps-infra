@@ -20,6 +20,17 @@ spec:
         component: valkey
     spec:
       automountServiceAccountToken: false
+      # Stay on the same node as immich-server to avoid cross-DC Tailscale RTT on Redis calls.
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: immich
+                    component: server
+                topologyKey: kubernetes.io/hostname
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
@@ -64,5 +75,5 @@ spec:
               cpu: 25m
               memory: 128Mi
             limits:
-              cpu: 250m
+              cpu: 500m
               memory: 512Mi
