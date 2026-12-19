@@ -7,3 +7,4 @@ resources:
   - archives.yaml
   - vaultwarden.yaml
   - vikunja.yaml
+  - gowa.yaml

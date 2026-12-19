@@ -105,3 +105,10 @@ spec:
         login: true
         passwordSecret:
           name: some-roast-db-secret
+      - connectionLimit: 15
+        ensure: present
+        inherit: true
+        name: gowa
+        login: true
+        passwordSecret:
+          name: gowa-db-secret

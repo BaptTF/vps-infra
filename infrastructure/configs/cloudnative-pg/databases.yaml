@@ -150,3 +150,14 @@ spec:
   owner: some_roast
   cluster:
     name: postgres-cluster
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: gowa-db
+  namespace: cnpg-system
+spec:
+  name: gowa
+  owner: gowa
+  cluster:
+    name: postgres-cluster
