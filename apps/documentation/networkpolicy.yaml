@@ -1,0 +1,33 @@
+# Public traffic comes from Traefik; tailnet traffic comes only from this
+# portal's tagged Tailscale ingress. Static site: no egress needed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: documentation
+  namespace: documentation
+spec:
+  podSelector:
+    matchLabels:
+      app: documentation
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/parent-resource: docs
+              tailscale.com/parent-resource-ns: documentation
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress: []

@@ -238,6 +238,33 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
+  name: documentation
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/documentation
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: documentation
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: documentation
+  interval: 30s
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
   name: hardware
   namespace: flux-system
 spec:

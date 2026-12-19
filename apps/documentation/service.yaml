@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: documentation
+  namespace: documentation
+  labels:
+    app: documentation
+spec:
+  selector:
+    app: documentation
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

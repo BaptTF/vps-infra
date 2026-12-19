@@ -1,0 +1,61 @@
+# Generalist documentation and service portal at docs.bapttf.com and https://docs (repo BaptTF/documentation):
+# Astro Starlight static build served by static-web-server on port 8080.
+# Flux pins the digest of :latest via the documentation ImagePolicy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: documentation
+  namespace: documentation
+  labels:
+    app: documentation
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: documentation
+  template:
+    metadata:
+      labels:
+        app: documentation
+    spec:
+      imagePullSecrets:
+        - name: ghcr-login-secret
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: documentation
+          image: ghcr.io/bapttf/documentation:latest@sha256:8b52e582eafac3883b0fca2b220716e6568a37bd0bac4ded87f9217cc058df02 # {"$imagepolicy": "flux-system:documentation"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

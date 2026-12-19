@@ -10,6 +10,7 @@ resources:
   - billing-exporter.yaml
   - camille.yaml
   - dashboard-infra.yaml
+  - documentation.yaml
   - gowa.yaml
   - ha.yaml
   - ha-eyg.yaml

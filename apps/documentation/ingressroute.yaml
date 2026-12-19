@@ -1,0 +1,18 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: documentation
+  namespace: documentation
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`docs.bapttf.com`)
+      kind: Rule
+      middlewares:
+        - name: forwardauth-authelia
+          namespace: authelia
+      services:
+        - name: documentation
+          port: 80
+  tls: {}
