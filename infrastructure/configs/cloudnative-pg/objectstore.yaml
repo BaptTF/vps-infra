@@ -6,7 +6,11 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
-  retentionPolicy: 1d
+  # With weekly Sunday base backups (~3.3 GB for immich-postgres), a 5d window
+  # prunes the previous copy on Friday — before Sunday's run — so the bucket
+  # holds at most 2 base backups (~6.8 GB peak, under the 10 GB R2 cap) while
+  # keeping 5 to 12 days of PITR.
+  retentionPolicy: 5d
   instanceSidecarConfiguration:
     env:
       # R2 rejects the default AWS SDK checksum headers.

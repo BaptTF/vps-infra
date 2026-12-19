@@ -6,7 +6,7 @@ metadata:
 spec:
   cluster:
     name: immich-postgres
-  schedule: "0 30 4 * * *"
+  schedule: "0 30 4 * * 0"
   backupOwnerReference: self
   immediate: true
   method: plugin
