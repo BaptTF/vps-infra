@@ -1,4 +1,6 @@
-# Dedicated Storage Box sub-account (base directory /vaultwarden), so the pod is not tied to a node.
+# Dedicated Storage Box sub-account (base directory vaultwarden), provisioned by
+# Flux tofu-controller (infrastructure/configs/storagebox/vaultwarden.yaml).
+# dir_mode=0775 / file_mode=0664 so k8up (uid 65532, gid 0) can read the PVC.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -14,8 +16,8 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: vaultwarden-storagebox
   mountOptions:
-    - dir_mode=0770
-    - file_mode=0660
+    - dir_mode=0775
+    - file_mode=0664
     - uid=1000
     - gid=1000
     - vers=3.1.1
@@ -26,7 +28,7 @@ spec:
     driver: smb.csi.k8s.io
     volumeHandle: vaultwarden-storagebox
     volumeAttributes:
-      source: //u619007-sub4.your-storagebox.de/u619007-sub4
+      source: ${source}
     nodeStageSecretRef:
-      name: vaultwarden-storagebox-secret
-      namespace: vaultwarden
+      name: storagebox-vaultwarden-secret
+      namespace: flux-system

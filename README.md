@@ -1011,21 +1011,27 @@ Family file management runs on FileBrowser Quantum at `https://drive.bapttf.com`
 
 v2 keeps its database as SQLite at `/home/filebrowser/data/database.sqlite` on PVC `filebrowser-data`. The first start imports the v1 BoltDB file `database.db` and does not modify it. Leave that file in place while `server.database.migrateFrom` is set: v2 exits if the path is missing.
 
-Immich keeps nothing on the local disk, so its pods can run on any node. Storage Box PVC `immich-storagebox` holds every media folder through `subPath` mounts (`workloads/immich/server/api.yaml`): `/data/upload`, `/data/library`, `/data/thumbs`, `/data/encoded-video`, `/data/profile`, `/data/backups` (database dumps), `/data/family` and `/external/family`. The machine-learning model cache is an `emptyDir` (10 Gi limit), downloaded again after a reschedule.
+Immich keeps nothing on the local disk, so its pods can run on any node. Storage Box PVC `immich-storagebox` holds every media folder through `subPath` mounts (`apps/immich/server/api.yaml`): `/data/upload`, `/data/library`, `/data/thumbs`, `/data/encoded-video`, `/data/profile`, `/data/backups`, `/data/family` and `/external/family`. The machine-learning model cache is an `emptyDir` (10 Gi limit), downloaded again after a reschedule.
 
 Thumbnails and transcoded videos therefore live on the Storage Box too: about 488 000 `preview`/`thumbnail` files, roughly 114 GiB. They are small files behind an SMB round trip, so anything that walks `/data/thumbs` pays ~36 ms per file — a full `find` there takes hours. Only `thumbs` is left out of the k8up backup (Immich regenerates it).
 
-Storage Box PV `immich-storagebox` (`workloads/immich/server/storagebox-pv.yaml`): sub-account `u619007-sub1`, Hetzner base directory `/immich`, SMB source `//u619007-sub1.your-storagebox.de/u619007-sub1`. Credentials in Infisical `infrastructure`/`prod`, path `/immich/storagebox` (`username`, `password`). `csi-driver-smb` cannot read `source` from a Secret, so it is committed.
+Storage Box PV `immich-storagebox` (`apps/immich/server/storagebox-pv.yaml`): sub-account `u619007-sub1`, Hetzner base directory `/immich`, SMB source `//u619007-sub1.your-storagebox.de/u619007-sub1`. Credentials in Infisical `infrastructure`/`prod`, path `/immich/storagebox` (`username`, `password`). `csi-driver-smb` cannot read `source` from a Secret, so it is committed.
 
 Sorted photos are an Immich external library, import path `/external/family/library` (Immich rejects paths under its media root `/data`). Do not sort files already indexed by Immich via FileBrowser: move photos in `inbox` before scanning. Immich native upload folders (`/data/upload`, `/data/library`) are not exposed in FileBrowser.
-
-## Vaultwarden data
-
-Vaultwarden keeps its database in CNPG (`postgres-cluster`). `/data` (`rsa_key.pem`, `attachments/`, `sends/`, `icon_cache/`) is PVC `vaultwarden-storagebox` on the Storage Box: sub-account `u619007-sub4`, base directory `/vaultwarden`, SMB with External Reachability. Credentials in Infisical `infrastructure`/`prod`, path `/vaultwarden/storagebox` (`username`, `password`), synced to the `vaultwarden` namespace only.
 
 ### NAS archives (Immich external libraries)
 
 The imported NAS photos live under `/nas` on the Storage Box (`archives/dsplay`, `archives/diskstation`). They are mounted **read-write** in `immich-server` at `/mnt/archives` and in FileBrowser at `/srv/nas` (source `NAS`) through PVC `immich-archives` (sub-account `u619007-sub3`, base directory `/nas`), so photos can be sorted and deleted from Immich or drive: emptying the Immich trash, or deleting a file in drive, deletes the file on the Storage Box. Credentials in Infisical `infrastructure`/`prod`, path `/immich/archives`: `username`, `password`. Only `/nas/archives` is mounted (PV `volumeAttributes.subDir: archives`). Import paths: `/mnt/archives/dsplay` and `/mnt/archives/diskstation`. Backed up by k8up Schedule `archives-backup` to restic repo `k3s/archives`.
+
+## Storage Box sub-accounts (tofu-controller)
+
+New Hetzner Storage Box (`u619007`, ID `601280`) sub-accounts are provisioned via Flux `tofu-controller` (`infrastructure/controllers/tofu-controller/`) using the reusable OpenTofu module `infrastructure/tofu/storagebox-subaccount/` (`hcloud_storage_box_subaccount` + `random_password`). The Read & Write Hetzner API token lives in Infisical `infrastructure`/`prod`, path `/hetzner/tofu` (`HCLOUD_TOKEN`), synced to `flux-system/hetzner-tofu-token`.
+
+Each `Terraform` CR under `infrastructure/configs/storagebox/` (`infra-storagebox` Flux Kustomization) writes its `username`, `password`, `server` and `source` outputs to a Secret in `flux-system` (`storagebox-<app>-secret`). App PVs mount with `dir_mode=0775` / `file_mode=0664` (so `k8up`, running as `uid 65532`, can read them), reference that Secret in `nodeStageSecretRef`, and inject `source` via Flux `postBuild.substituteFrom`. OpenTofu state lives in `flux-system` Secrets (`tfstate-default-storagebox-<app>`); on a full cluster rebuild, recreating a sub-account pointing at the same `home_directory` keeps all data intact.
+
+## Vaultwarden data
+
+Vaultwarden keeps its database in CNPG (`postgres-cluster`). `/data` (`rsa_key.pem`, `attachments/`, `sends/`, `icon_cache/`) is PVC `vaultwarden-storagebox` on the Storage Box, provisioned by `infrastructure/configs/storagebox/vaultwarden.yaml` (base directory `vaultwarden`, SMB with `seal` and External Reachability, credentials in `flux-system/storagebox-vaultwarden-secret`).
 
 ## Old Contabo data backup
 
