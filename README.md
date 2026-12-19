@@ -1058,6 +1058,9 @@ Rotating `password` or `session-secret` invalidates every session.
 ## Authelia OIDC
 
 Authelia is the OIDC provider for Immich, Vikunja and Vulcain.
+
+Vulcain runs beside `postgres-cluster` on `zeus`. Accounts and courses use the `vulcain` database; notes and conversations live on `vulcain-zeus`. Restore both with the same `/data` paths. The unmounted `vulcain-data` claim on `atlas` is not a live copy.
+The `ca` entry in Infisical `/vulcain/db` is the public `ca.crt` from `cnpg-system/postgres-cluster-ca`. Refresh it when rotating the CNPG CA and restart Vulcain to reload the trust bundle.
 Immich and Vikunja use `family_only`. Do **not** add ForwardAuth to these two apps.
 
 For Vulcain-only access, add the user to `vulcain` in LLDAP. Other group memberships still grant their own permissions.

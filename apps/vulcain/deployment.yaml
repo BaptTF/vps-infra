@@ -44,6 +44,21 @@ spec:
               value: "7331"
             - name: VULCAIN_AUTH
               value: oidc
+            - name: VULCAIN_DATABASE
+              value: postgres
+            - name: PGHOST
+              value: postgres-cluster-rw.cnpg-system.svc.cluster.local
+            - name: PGDATABASE
+              value: vulcain
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: vulcain-db-secret
+                  key: username
+            - name: PGSSLROOTCERT
+              value: /etc/vulcain/db/ca.crt
+            - name: VULCAIN_PG_PASSWORD_FILE
+              value: /etc/vulcain/db/password
             - name: VULCAIN_PUBLIC_URL
               value: https://vulcain.bapttf.com
             - name: VULCAIN_OIDC_ISSUER
@@ -65,6 +80,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: database
+              mountPath: /etc/vulcain/db
+              readOnly: true
           resources:
             requests:
               memory: 256Mi
@@ -90,3 +108,11 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: vulcain-zeus
+        - name: database
+          secret:
+            secretName: vulcain-db-secret
+            items:
+              - key: ca
+                path: ca.crt
+              - key: password
+                path: password
