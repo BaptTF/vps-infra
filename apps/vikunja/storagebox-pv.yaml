@@ -1,0 +1,35 @@
+# Dedicated Storage Box sub-account (base directory vikunja), provisioned by
+# Flux tofu-controller (infrastructure/configs/storagebox/vikunja.yaml).
+# dir_mode=0775 / file_mode=0664 so k8up (uid 65532, gid 0) can read the PVC.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: vikunja-storagebox
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: vikunja-storagebox
+  mountOptions:
+    - dir_mode=0775
+    - file_mode=0664
+    - uid=1000
+    - gid=1000
+    - vers=3.1.1
+    - seal
+    - cache=strict
+    - noserverino
+    - mfsymlinks
+  csi:
+    driver: smb.csi.k8s.io
+    volumeHandle: vikunja-storagebox
+    volumeAttributes:
+      source: ${source}
+    nodeStageSecretRef:
+      name: storagebox-vikunja-secret
+      namespace: flux-system
