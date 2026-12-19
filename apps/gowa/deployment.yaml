@@ -5,6 +5,8 @@ metadata:
   namespace: gowa
   labels:
     app: gowa
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
 spec:
   revisionHistoryLimit: 2
   replicas: 1
@@ -44,6 +46,20 @@ spec:
             # v9.8+ : requis sans Basic Auth sur 0.0.0.0 (accès via Tailscale uniquement)
             - name: APP_ALLOW_UNAUTHENTICATED
               value: "true"
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: gowa-db-secret
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: gowa-db-secret
+                  key: password
+            - name: DB_URI
+              value: "postgres://$(DB_USERNAME):$(DB_PASSWORD)@postgres-cluster-rw.cnpg-system.svc.cluster.local:5432/gowa?sslmode=disable"
+            - name: CHAT_STORAGE_URI
+              value: "postgres://$(DB_USERNAME):$(DB_PASSWORD)@postgres-cluster-rw.cnpg-system.svc.cluster.local:5432/gowa?sslmode=disable"
           ports:
             - containerPort: 3000
               name: http
@@ -79,4 +95,4 @@ spec:
             sizeLimit: 512Mi
         - name: storage
           persistentVolumeClaim:
-            claimName: gowa-storage
+            claimName: gowa-storagebox

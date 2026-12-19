@@ -36,6 +36,8 @@ spec:
       value: gowa
     - name: home_directory
       value: gowa
+    - name: import_id
+      value: "601280/431801"
   writeOutputsToSecret:
     name: storagebox-gowa-secret
     outputs:

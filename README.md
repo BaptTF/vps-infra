@@ -186,7 +186,7 @@ sudo sysctl -p /etc/sysctl.d/99-inotify.conf
 
 ### CIFS utilities (required on nodes mounting SMB storage)
 
-Immich stores cold originals on a Hetzner Storage Box mounted over SMB via `csi-driver-smb`. Every node that can run Immich, FileBrowser, archive-index, Vaultwarden or Vikunja must have the CIFS mount helper installed. All Storage Box PVs mount with `seal` (SMB 3 encryption): from `contabo` the traffic crosses the Internet.
+Immich stores cold originals on a Hetzner Storage Box mounted over SMB via `csi-driver-smb`. Every node that can run Immich, FileBrowser, archive-index, Vaultwarden, Vikunja or GOWA must have the CIFS mount helper installed. All Storage Box PVs mount with `seal` (SMB 3 encryption): from `contabo` the traffic crosses the Internet.
 
 ```bash
 apt-get update
@@ -774,7 +774,7 @@ k8up only backs up a PVC annotated `k8up.io/backup: "true"`:
 | `vaultwarden-storagebox` | `vaultwarden` | `/k3s` |
 | `vulcain-data` | `vulcain` | `/k3s` |
 | `vulcain-legacy-data` | `vulcain-legacy` | `/k3s` |
-| `gowa-storage` | `gowa` | `/k3s` |
+| `gowa-storagebox` | `gowa` | `/k3s` |
 | `assisted-teacher-workspace` | `assisted-teacher` | `/k3s` |
 | `openbot-data` | `openbot` | `/k3s` |
 
@@ -1025,7 +1025,7 @@ The imported NAS photos live under `/nas` on the Storage Box (`archives/dsplay`,
 
 ## Storage Box sub-accounts (tofu-controller)
 
-All Hetzner Storage Box (`u619007`, ID `601280`) sub-accounts (`immich`, `backup`, `archives`, `vaultwarden`, `vikunja`) are managed via Flux `tofu-controller` (`infrastructure/controllers/tofu-controller/`) using the reusable OpenTofu module `infrastructure/tofu/storagebox-subaccount/` (`hcloud_storage_box_subaccount` + `random_password`). The Read & Write Hetzner API token lives in Infisical `infrastructure`/`prod`, path `/hetzner/tofu` (`HCLOUD_TOKEN`), synced to `flux-system/hetzner-tofu-token`.
+All Hetzner Storage Box (`u619007`, ID `601280`) sub-accounts (`immich`, `backup`, `archives`, `vaultwarden`, `vikunja`, `gowa`) are managed via Flux `tofu-controller` (`infrastructure/controllers/tofu-controller/`) using the reusable OpenTofu module `infrastructure/tofu/storagebox-subaccount/` (`hcloud_storage_box_subaccount` + `random_password`). The Read & Write Hetzner API token lives in Infisical `infrastructure`/`prod`, path `/hetzner/tofu` (`HCLOUD_TOKEN`), synced to `flux-system/hetzner-tofu-token`.
 
 Each `Terraform` CR under `infrastructure/configs/storagebox/` (`infra-storagebox` Flux Kustomization) carries its `import_id` (`601280/<subaccount_id>`) for disaster-recovery re-imports and writes its `username`, `password`, `server` and source outputs to a Secret in `flux-system` (`storagebox-<app>-secret`). App PVs mount with `dir_mode=0775` / `file_mode=0664` (so `k8up`, running as `uid 65532`, can read them), reference that Secret in `nodeStageSecretRef`, and inject the SMB source via Flux `postBuild.substituteFrom`. OpenTofu state lives in `flux-system` Secrets (`tfstate-default-storagebox-<app>`); on a full cluster rebuild, each CR automatically re-imports its existing sub-account and resets its password without touching data.
 

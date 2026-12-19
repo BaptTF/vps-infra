@@ -1,0 +1,35 @@
+# Dedicated Storage Box sub-account (base directory gowa), provisioned by
+# Flux tofu-controller (infrastructure/configs/storagebox/gowa.yaml).
+# uid=20001 / gid=20000 match the GOWA container; dir_mode=0775 / file_mode=0664
+# let k8up (uid 65532, gid 0) back up the volume.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: gowa-storagebox
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: gowa-storagebox
+  mountOptions:
+    - dir_mode=0775
+    - file_mode=0664
+    - uid=20001
+    - gid=20000
+    - vers=3.1.1
+    - seal
+    - cache=strict
+    - noserverino
+  csi:
+    driver: smb.csi.k8s.io
+    volumeHandle: gowa-storagebox
+    volumeAttributes:
+      source: ${source}
+    nodeStageSecretRef:
+      name: storagebox-gowa-secret
+      namespace: flux-system

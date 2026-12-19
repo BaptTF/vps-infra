@@ -3,7 +3,9 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
-  - pvc.yaml
+  - infisical-secret.yaml
+  - storagebox-pv.yaml
+  - storagebox-pvc.yaml
   - deployment.yaml
   - service.yaml
   - ingress-tailscale.yaml
