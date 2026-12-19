@@ -112,3 +112,10 @@ spec:
         login: true
         passwordSecret:
           name: gowa-db-secret
+      - connectionLimit: 10
+        ensure: present
+        inherit: true
+        name: vulcain
+        login: true
+        passwordSecret:
+          name: vulcain-db-secret

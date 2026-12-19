@@ -161,3 +161,14 @@ spec:
   owner: gowa
   cluster:
     name: postgres-cluster
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: vulcain-db
+  namespace: cnpg-system
+spec:
+  name: vulcain
+  owner: vulcain
+  cluster:
+    name: postgres-cluster

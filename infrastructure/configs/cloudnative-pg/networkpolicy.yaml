@@ -29,6 +29,14 @@ spec:
               - key: kubernetes.io/metadata.name
                 operator: In
                 values: [archive-index, authelia, gowa, jujudb, lldap, some-roast, tripkit, vaultwarden, vikunja]
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: vulcain
+          podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [vulcain, vulcain-migration]
       ports:
         - protocol: TCP
           port: 5432
