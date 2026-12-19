@@ -1,3 +1,9 @@
+import {
+  for_each = var.import_id != "" ? toset([var.import_id]) : toset([])
+  to       = hcloud_storage_box_subaccount.this
+  id       = each.value
+}
+
 resource "random_password" "subaccount" {
   length           = 32
   special          = true

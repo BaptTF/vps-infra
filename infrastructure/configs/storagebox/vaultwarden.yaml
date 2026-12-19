@@ -36,6 +36,8 @@ spec:
       value: vaultwarden
     - name: home_directory
       value: vaultwarden
+    - name: import_id
+      value: "601280/431781"
   writeOutputsToSecret:
     name: storagebox-vaultwarden-secret
     outputs:

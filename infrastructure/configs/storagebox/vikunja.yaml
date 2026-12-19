@@ -36,6 +36,8 @@ spec:
       value: vikunja
     - name: home_directory
       value: vikunja
+    - name: import_id
+      value: "601280/431782"
   writeOutputsToSecret:
     name: storagebox-vikunja-secret
     outputs:

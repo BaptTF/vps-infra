@@ -1,0 +1,49 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: storagebox-immich
+  namespace: flux-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  approvePlan: auto
+  interval: 12h
+  retryInterval: 1m
+  retryStrategy: ExponentialBackoff
+  maxRetryInterval: 1h
+  path: ./infrastructure/tofu/storagebox-subaccount
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  alwaysCleanupRunnerPod: true
+  runnerPodTemplate:
+    spec:
+      envFrom:
+        - secretRef:
+            name: hetzner-tofu-token
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: "1"
+          memory: 512Mi
+  vars:
+    - name: storage_box_id
+      value: 601280
+    - name: name
+      value: immich
+    - name: home_directory
+      value: immich/
+    - name: description
+      value: immich
+    - name: import_id
+      value: "601280/260491"
+  writeOutputsToSecret:
+    name: storagebox-immich-secret
+    outputs:
+      - username
+      - password
+      - server
+      - source:immich_source

@@ -43,3 +43,9 @@ variable "readonly" {
   type    = bool
   default = false
 }
+
+variable "import_id" {
+  type        = string
+  default     = ""
+  description = "Optional existing sub-account import ID (<storage_box_id>/<subaccount_id>) to adopt or re-import on rebuild."
+}
