@@ -11,5 +11,6 @@ resources:
   - sealed-secrets
   - system-upgrade
   - tailscale
+  - tofu-controller
   - traefik
   - vpa

@@ -110,6 +110,15 @@ spec:
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
+  name: tofu-controller
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://flux-iac.github.io/tofu-controller
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
   name: traefik
   namespace: flux-system
 spec:
