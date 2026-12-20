@@ -77,6 +77,9 @@ spec:
                 secretKeyRef:
                   name: vulcain-secret-bifrost
                   key: BIFROST_API_KEY
+            # Modèle Bifrost qui lit les images des pages de manuel (repérage des supports)
+            - name: VULCAIN_VISION_MODEL
+              value: gemini/gemini-3.1-flash-lite-preview
           volumeMounts:
             - name: data
               mountPath: /data
