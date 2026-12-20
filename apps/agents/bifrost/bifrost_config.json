@@ -476,25 +476,6 @@
         ]
       },
       {
-        "id": "hermes-lya",
-        "name": "hermes-lya",
-        "value": "env.BIFROST_VK_HERMES_LYA",
-        "is_active": true,
-        "provider_configs": [
-          { "provider": "gemini", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
-          { "provider": "groq", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 },
-          { "provider": "opencode-go", "allowed_models": ["*"], "key_ids": ["*"], "weight": 1 }
-        ],
-        "mcp_configs": [
-          { "mcp_client_name": "context7", "tools_to_execute": ["resolve-library-id", "query-docs"] },
-          { "mcp_client_name": "weather", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "osm", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "searxng", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "brave", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "seerr", "tools_to_execute": ["*"] }
-        ]
-      },
-      {
         "id": "vulcain",
         "name": "vulcain",
         "value": "env.BIFROST_VK_VULCAIN",

@@ -73,28 +73,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: hermes-lya
-spec:
-  podSelector:
-    matchLabels:
-      app: hermes-lya
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: assisted-teacher
-          podSelector:
-            matchLabels:
-              app: assisted-teacher-backend
-      ports:
-        - protocol: TCP
-          port: 8642
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
   name: camofox
 spec:
   podSelector:
@@ -108,7 +86,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [hermes-leo, hermes-lea, hermes-lya]
+                values: [hermes-leo, hermes-lea]
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: vulcain
@@ -185,7 +163,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [hermes-leo, hermes-lea, hermes-lya]
+                values: [hermes-leo, hermes-lea]
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: vulcain

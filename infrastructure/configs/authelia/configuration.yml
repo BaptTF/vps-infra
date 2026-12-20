@@ -83,11 +83,6 @@ access_control:
     - domain: oc-board.bapttf.com
       policy: one_factor
       subject: "group:family"
-    - domain: desk.bapttf.com
-      policy: one_factor
-      subject:
-        - - "group:family"
-        - - "group:agent"
     - domain: camille.bapttf.com
       policy: one_factor
       subject: "group:family"

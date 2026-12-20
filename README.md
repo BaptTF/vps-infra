@@ -506,7 +506,7 @@ To rename a host: pin the current `node-name:`, add the new name to `tls-san` on
 
 Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall setup; only apt changes.
 
-1. Silence Alertmanager except `Watchdog` (`amtool silence add 'alertname!=Watchdog' --duration=90m`), then `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`. Pods on the node's local-path volumes stay Pending until it is back (on atlas: Prometheus, Loki, vulcain, assisted-teacher-backend, openbot). kured only reboots between 08:30 and 10:30.
+1. Silence Alertmanager except `Watchdog` (`amtool silence add 'alertname!=Watchdog' --duration=90m`), then `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data`. Pods on the node's local-path volumes stay Pending until it is back (on atlas: Prometheus, Loki, vulcain, openbot). kured only reboots between 08:30 and 10:30.
 2. Run apt from a transient unit, `systemd-run --unit=upgrade sh -c '... > /root/upgrade.log 2>&1'`: the tailscaled upgrade cuts the Tailscale SSH session. Use `DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none` and `-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold` to keep local config (`/etc/default/grub` holds `net.ifnames=0`, which names the interface `eth0`). First `full-upgrade` on the current release, then `sed -i s/bookworm/trixie/g` on `/etc/apt/sources.list` and `/etc/apt/sources.list.d/tailscale.list`, `upgrade --without-new-pkgs`, `full-upgrade`, `autoremove --purge`, `dpkg --audit`.
 3. Before rebooting, check `find /etc -name '*.ucf-dist' -o -name '*.dpkg-dist'` and `systemctl --failed`, then reboot.
 4. After the reboot:
@@ -572,7 +572,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `assisted-teacher`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -594,18 +594,18 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 |---|---|
 | 1000 | bapttf-front, dashboard-infra, lldap, vikunja, filebrowser, bifrost, vaultwarden, immich (server, microservices, machine learning), vulcain, vulcain-legacy, openbot, `mcps` (`brave`, `google-baptiste`, `google-leo`, `google-rene`, `osm`, `searxng`, `ssh-ha`, `ssh-ha-eyg`, `ssh-nas`, `immich-baptiste`, `immich-famille`) |
 | 1001 | `mcps` (`weather`) |
-| 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (assisted-teacher and tripkit frontends) / haproxy (`egress-proxy`) |
+| 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (tripkit frontend) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, documentation, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, assisted-teacher-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, documentation, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry), `mcps` (`prometheus`) |
 
 What breaks when an image moves to non-root:
 
 - **Volumes stay root-owned.** `fsGroup` is not applied to local-path volumes. To move a volume written by root, deploy once with an init container `data-ownership` (busybox, `runAsUser: 0`, `runAsNonRoot: false`, `drop: [ALL]`, `add: [CHOWN]`) that runs `find <path> -xdev ! -user <uid> -exec chown <uid>:<uid> {} +`, check `find <path> ! -user <uid>` is empty, then remove it. Only `CHOWN` is allowed: `DAC_READ_SEARCH` and other extra capabilities are outside baseline, and the namespace refuses the pod. A restic restore of a snapshot taken before 2026-11-09 brings back root-owned files: run the same init container once after it. The SMB volumes are already mounted `uid=1000`.
-- **Root-only paths in the image.** `HOME=/root` is not writable: assisted-teacher-backend and Immich machine learning set `HOME=/tmp`. nginx gets emptyDirs on `/run` and `/var/cache/nginx`. tripkit-frontend renders `config.js` in an init container (same image) into an emptyDir mounted with `subPath` over `/usr/share/nginx/html/config.js`. Authelia sets `X_AUTHELIA_HEALTHCHECK=""` so it does not write `/app/.healthcheck.env`.
+- **Root-only paths in the image.** `HOME=/root` is not writable: Immich machine learning sets `HOME=/tmp`. nginx gets emptyDirs on `/run` and `/var/cache/nginx`. tripkit-frontend renders `config.js` in an init container (same image) into an emptyDir mounted with `subPath` over `/usr/share/nginx/html/config.js`. Authelia sets `X_AUTHELIA_HEALTHCHECK=""` so it does not write `/app/.healthcheck.env`.
 - **git and emptyDir mount points.** The mount point stays root-owned: `chmod` it fails and git reports dubious ownership. camille's `pull.sh` only chmods the content and trusts `/www` through `GIT_CONFIG_*`.
 
-Images that must start as root run in a user namespace (`hostUsers: false`): uid 0 in the container maps to an unprivileged uid range on the node, and volumes are idmapped so file ownership is unchanged. Hermes Léo, Léa and Lya use it (s6-overlay starts as root and drops to uid 10000 itself), and so does camofox (upstream installs the browser under `/root`, mode 0700, and ships no non-root image), which also drops every capability. User namespaces need kernel 6.3+ to idmap tmpfs volumes (secrets, `/dev/shm`); a node on an older kernel fails these pods with `RunContainerError`. Both nodes run Debian 13 (kernel 6.12), so these pods can run on either.
+Images that must start as root run in a user namespace (`hostUsers: false`): uid 0 in the container maps to an unprivileged uid range on the node, and volumes are idmapped so file ownership is unchanged. Hermes Léo and Léa use it (s6-overlay starts as root and drops to uid 10000 itself), and so does camofox (upstream installs the browser under `/root`, mode 0700, and ships no non-root image), which also drops every capability. User namespaces need kernel 6.3+ to idmap tmpfs volumes (secrets, `/dev/shm`); a node on an older kernel fails these pods with `RunContainerError`. Both nodes run Debian 13 (kernel 6.12), so these pods can run on either.
 
 `RuntimeDefault` is the same seccomp profile Docker applies by default, so images built for Docker run unchanged. Rollback is a `git revert`; a pod that breaks shows `CreateContainerConfigError` (non-numeric user) or `operation not permitted` in its logs.
 
@@ -770,13 +770,12 @@ k8up only backs up a PVC annotated `k8up.io/backup: "true"`:
 |-----|-----------|------------|
 | `immich-storagebox` | `immich` | `/k3s/photos` |
 | `immich-archives` | `immich` | `/k3s/archives` |
-| `hermes-lea-data`, `hermes-lya-data`, `hermes-leo-data` | `openclaw` | `/k3s` |
+| `hermes-lea-data`, `hermes-leo-data` | `openclaw` | `/k3s` |
 | `vikunja-storagebox` | `vikunja` | `/k3s` |
 | `vaultwarden-storagebox` | `vaultwarden` | `/k3s` |
 | `vulcain-zeus` | `vulcain` | `/k3s` |
 | `vulcain-legacy-data` | `vulcain-legacy` | `/k3s` |
 | `gowa-storagebox` | `gowa` | `/k3s` |
-| `assisted-teacher-workspace` | `assisted-teacher` | `/k3s` |
 | `openbot-data` | `openbot` | `/k3s` |
 
 Caches (Immich machine-learning, Prometheus, Loki), Authelia sessions (`authelia-valkey`), and the CNPG data directories are left out. `hermes-leo-data` is the Hermes Leo volume. `immich-storagebox` carries `backup.bapttf.com/repository` so each schedule takes only its own volume. Schedules run between 02:00 and 04:00 UTC. Prune and check are not scheduled in the cluster: the listener k8up uses is append-only. The Pi prunes `/k3s` only.
@@ -1170,15 +1169,14 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 |---|---|---|
 | `hermes-lea` | Hermes Lea | `bedrock`, `groq`; MCPs: `vikunja_rene`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_famille` (RO), `github_rene`, `google_rene`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp` |
 | `hermes-leo` | Hermes Leo | `gemini`, `groq`, `opencode-go`, `vercel` (DeepSeek V4.1 Flash); same MCPs as Lea, plus `google_leo` |
-| `hermes-lya` | Hermes Lya | `gemini`, `groq`, `opencode-go`; MCPs: `context7`, `weather`, `osm`, `searxng`, `brave` |
-| `vulcain` | Vulcain | same as Lya |
+| `vulcain` | Vulcain | `gemini`, `groq`, `opencode-go`; MCPs: `context7`, `weather`, `osm`, `searxng`, `brave`, `seerr` |
 | `some-roast` | Discord bot Some(roast) | `opencode-go` only |
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `ha-roquefort` | Roquefort Home Assistant (`homeassistant`) | `opencode-go` only |
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios`; same MCPs as `tailscale-baptiste` |
 | `grokbot-b` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCPs: `tricount` (RO), `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `stm_taxibus` |
-| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | same providers as Lya, plus `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `google_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp`, `stm_taxibus` |
-| `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as Lya |
+| `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | `gemini`, `groq`, `opencode-go`, `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `google_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp`, `stm_taxibus` |
+| `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as `vulcain` |
 | `tailscale-alex` | Alex, through the Tailscale ingress | `opencode-go`, `helios` |
 
 Keys list their providers explicitly (deny by default): a provider added to `bifrost_config.json` later must be added to their `provider_configs` to be reachable.
@@ -1218,7 +1216,7 @@ The shared server uses a 512 MiB Node old-space limit inside the 3 GiB container
 
 Clients use Bifrost `/mcp` with their [virtual key](#virtual-keys). `/v1/mcp` is the separate administration endpoint, blocked on the Tailscale ingress.
 In `apps/agents/bifrost/bifrost_config.json`, `mcp.client_configs` lists upstream servers and tools; `governance.virtual_keys[].mcp_configs` grants a subset to each client.
-Automatic tool injection into inference requests is off. All MCP servers except `context7` use Bifrost Code Mode (`is_code_mode_client: true`) so clients discover and call them through four meta-tools without bloating context windows. Hermes Léo, Léa and Lya discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
+Automatic tool injection into inference requests is off. All MCP servers except `context7` use Bifrost Code Mode (`is_code_mode_client: true`) so clients discover and call them through four meta-tools without bloating context windows. Hermes Léo and Léa discover tools directly through `mcp_servers.bifrost` using their existing `BIFROST_API_KEY`.
 
 Native and remote MCP upstreams:
 
@@ -1277,7 +1275,6 @@ OpenCode Go requires `x-opencode-session` (sticky upstream + prompt cache). Bifr
 | Default (curl, any OpenAI-compat app) | `ses_bifrost_default_YYYYMMDD` | `workloads/agents/bifrost/bifrost_config.json` → `providers.opencode-go.network_config.extra_headers.x-opencode-session` |
 | Hermes Leo | per conversation (Hermes conversation root id) | `workloads/agents/hermes/leo/config.yaml` → `providers.bifrost.session_affinity_header: x-bf-eh-x-opencode-session`. No static ID: a bad pin only affects one conversation, `/new` starts a fresh one. Auxiliary calls (vision, compression, titles) reuse the conversation key |
 | Hermes Lea | `ses_hermeslea_YYYYMMDD` | `workloads/agents/hermes/lea/config.yaml` (same keys) |
-| Hermes Lya | `ses_hermeslya_YYYYMMDD` | `workloads/agents/hermes/lya/config.yaml` (same keys) |
 
 `x-bf-eh-x-opencode-session` from a client **overrides** the Bifrost default. A bare `x-opencode-session` from a client is dropped; that caller falls back to the default. Never reuse a dead ID (`ses_hermesleo` is pinned to a dead `blackbox-dsv4flash` upstream).
 

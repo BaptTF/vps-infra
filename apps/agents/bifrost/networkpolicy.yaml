@@ -14,7 +14,7 @@ spec:
             matchExpressions:
               - key: app
                 operator: In
-                values: [hermes-leo, hermes-lea, hermes-lya]
+                values: [hermes-leo, hermes-lea]
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: vulcain

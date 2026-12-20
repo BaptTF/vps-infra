@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - leo
   - lea
-  - lya
 
 # Single source for the skills init script used by hermes-leo and hermes-lea.
 # Léa's usage exporter is the same script as Léo's; the agent name and the

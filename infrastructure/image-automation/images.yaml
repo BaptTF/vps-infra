@@ -88,52 +88,6 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
-  name: assisted-teacher-backend
-  namespace: flux-system
-spec:
-  image: ghcr.io/rjullien/assisted-teacher/backend
-  interval: 5m
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImagePolicy
-metadata:
-  name: assisted-teacher-backend
-  namespace: flux-system
-spec:
-  imageRepositoryRef:
-    name: assisted-teacher-backend
-  filterTags:
-    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
-  policy:
-    semver:
-      range: '>=0.0.0'
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
-  name: assisted-teacher-frontend
-  namespace: flux-system
-spec:
-  image: ghcr.io/rjullien/assisted-teacher/frontend
-  interval: 5m
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImagePolicy
-metadata:
-  name: assisted-teacher-frontend
-  namespace: flux-system
-spec:
-  imageRepositoryRef:
-    name: assisted-teacher-frontend
-  filterTags:
-    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
-  policy:
-    semver:
-      range: '>=0.0.0'
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
   name: bapttf-front
   namespace: flux-system
 spec:
@@ -288,30 +242,6 @@ spec:
   policy:
     alphabetical:
       order: asc
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
-  name: hermes-lya
-  namespace: flux-system
-spec:
-  image: ghcr.io/rjullien/hermes-lya-config
-  interval: 5m
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImagePolicy
-metadata:
-  name: hermes-lya
-  namespace: flux-system
-spec:
-  imageRepositoryRef:
-    name: hermes-lya
-  filterTags:
-    pattern: '^v(?P<ver>[0-9]+\.[0-9]+\.[0-9]+)$'
-    extract: '$ver'
-  policy:
-    semver:
-      range: '>=0.0.0'
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
