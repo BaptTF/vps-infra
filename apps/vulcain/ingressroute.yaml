@@ -9,10 +9,7 @@ spec:
   routes:
     - match: Host(`vulcain.bapttf.com`)
       kind: Rule
-      middlewares:
-        - name: forwardauth-authelia
-          namespace: authelia
       services:
-        - name: vulcain
+        - name: vulcain-oidc
           port: 7331
   tls: {}
