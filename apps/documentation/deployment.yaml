@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: documentation
-          image: ghcr.io/bapttf/documentation:latest@sha256:8b52e582eafac3883b0fca2b220716e6568a37bd0bac4ded87f9217cc058df02 # {"$imagepolicy": "flux-system:documentation"}
+          image: ghcr.io/bapttf/documentation:latest@sha256:5cc725047b3ef532ea218b98ba91c323315556ffb79107bc208ea58ec94250fb # {"$imagepolicy": "flux-system:documentation"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
