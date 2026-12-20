@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: vulcain
-          image: ghcr.io/bapttf/vulcain:latest@sha256:e3678b062b3a2a747ecc6d83db7714991f39f7ae391333c95acbad0b679babc6 # {"$imagepolicy": "flux-system:vulcain"}
+          image: ghcr.io/bapttf/vulcain:latest@sha256:bb6db079284dc9be7d4a99c1f3c66e3c414d7d9bcca1b80efeac45fb4028c92b # {"$imagepolicy": "flux-system:vulcain"}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
