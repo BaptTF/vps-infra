@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: google-rene
-          image: ghcr.io/taylorwilsdon/google_workspace_mcp:2.10.2
+          image: ghcr.io/taylorwilsdon/google_workspace_mcp:2.11.0
           command: ["/bin/sh", "-c"]
           args:
             - |
