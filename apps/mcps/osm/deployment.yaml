@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: osm
-          image: ghcr.io/cyanheads/openstreetmap-mcp-server:0.7.5
+          image: ghcr.io/cyanheads/openstreetmap-mcp-server:0.7.6
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
