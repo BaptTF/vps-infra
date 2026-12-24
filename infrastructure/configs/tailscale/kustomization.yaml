@@ -4,3 +4,4 @@ resources:
   - 01-tailscale-infisical-secret.yaml
   - egress-networkpolicy.yaml
   - proxyclass-contabo.yaml
+  - proxyclass-egress.yaml

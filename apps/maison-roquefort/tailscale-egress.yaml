@@ -8,6 +8,7 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
     tailscale.com/tailnet-fqdn: homeassistant.tail4c7c90.ts.net
+    tailscale.com/proxy-class: egress
 spec:
   type: ExternalName
   externalName: placeholder

@@ -4,6 +4,7 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
     tailscale.com/tailnet-fqdn: homeassistant-eyg.tail4c7c90.ts.net
+    tailscale.com/proxy-class: egress
   name: ha-eyg
 spec:
   externalName: placeholder

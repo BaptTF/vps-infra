@@ -28,7 +28,7 @@ systemctl disable --now ssh
 
 ### Public interface filter
 
-Flannel's VXLAN socket listens on `0.0.0.0:8472` (the kernel cannot bind it to one interface), and kube-proxy opens Traefik's NodePorts on every address. A dedicated nftables table drops VXLAN that does not come through `tailscale0`, and new connections to the NodePort range (30000-32767) on `eth0`. Everything else is untouched: 80/443 (svclb), Tailscale (UDP 41641) and the k3s rules.
+Flannel's VXLAN socket listens on `0.0.0.0:8472` (the kernel cannot bind it to one interface), and kube-proxy opens Traefik's NodePorts on every address. A dedicated nftables table drops VXLAN that does not come through `tailscale0`, and new connections to the NodePort range (30000-32767) on `eth0`. It also keeps the source port of the Tailscale egress proxies ([Tailscale egress proxies](#tailscale-egress-proxies)). Everything else is untouched: 80/443 (svclb), Tailscale (UDP 41641) and the k3s rules.
 
 The chain runs at priority -160, after conntrack and before the DNAT of kube-proxy and svclb, so a NodePort is dropped before it is rewritten. `/etc/nftables.conf` and `nftables.service` stay unused: that file starts with `flush ruleset`, which would also wipe the k3s and Tailscale rules. Replace `eth0` if the public interface has another name.
 
@@ -51,6 +51,18 @@ table inet edge {
 		# NodePorts are not published on the Internet. Traefik is served on 80/443 by svclb.
 		iifname "eth0" ct state new tcp dport 30000-32767 counter drop
 		iifname "eth0" ct state new udp dport 30000-32767 counter drop
+
+		# Tailscale egress proxies. A peer packet that arrives before the proxy's own would
+		# take the port in conntrack, and the proxy would leave from another one.
+		iifname "eth0" ct state new udp dport 20000-29999 counter drop
+	}
+
+	chain postrouting {
+		# Before the flannel masquerade (100, --random-fully).
+		type nat hook postrouting priority 90; policy accept;
+
+		# Tailscale egress proxies keep their source port, so peers can connect directly.
+		ip saddr 10.42.0.0/16 oifname "eth0" udp sport 20000-29999 counter masquerade
 	}
 }
 EOF
@@ -966,6 +978,19 @@ After Infisical is deployed, add your Tailscale OAuth credentials:
 3. Set permissions: `Devices Core`, `Auth Keys` and `Services` (write), with tag `tag:k8s-operator`. Nothing else: a leak of this client must not be able to rewrite the tailnet policy or DNS.
 4. Copy the Client ID and Client Secret
 5. Add them to Infisical
+
+### Tailscale egress proxies
+
+Every egress Service sets `tailscale.com/proxy-class: egress`, or `contabo` to also pin the proxy to `atlas` (`infrastructure/configs/tailscale/proxyclass-*.yaml`). Both classes allow direct WireGuard connections instead of a DERP relay:
+
+| Setting | Why |
+|---|---|
+| `net.ipv4.ip_local_port_range` = 20000-29999 | `nftables-edge` keeps these source ports ([Public interface filter](#public-interface-filter)). The flannel masquerade picks a random port per destination, and peers behind a NAT cannot answer it |
+| `TS_DEBUG_MTU` = 1170 | Pod MTU (1230) minus 60 bytes of WireGuard headers. With the default 1280, datagrams are fragmented and mostly lost on the Internet ([tailscale#22133](https://github.com/tailscale/tailscale/issues/22133)). It turns IPv6 off in the tunnel, so Ingress proxies do not use these classes |
+
+Egress Services are `ssa: IfNotPresent`: Flux does not update an existing one. Apply an annotation change with `kubectl annotate` too.
+
+Check: `kubectl -n tailscale exec <proxy pod> -c tailscale -- tailscale status` shows `direct` for the target, and `tailscale netcheck` shows `MappingVariesByDestIP: false`.
 
 ### Hermes Léo on the tailnet
 

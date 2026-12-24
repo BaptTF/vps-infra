@@ -76,6 +76,7 @@ metadata:
   namespace: monitoring
   annotations:
     tailscale.com/tailnet-fqdn: dsplay.tail4c7c90.ts.net
+    tailscale.com/proxy-class: egress
     kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
 spec:
   type: ExternalName

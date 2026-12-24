@@ -1,6 +1,6 @@
 # Pin Tailscale egress proxies for latency-sensitive targets (e.g. Home Assistant
 # scrapes) to Contabo, colocating them with Prometheus and closer to DERP par
-# (~12 ms vs ~91 ms from Helsinki).
+# (~12 ms vs ~91 ms from Helsinki). Same port range and MTU as proxyclass-egress.yaml.
 apiVersion: tailscale.com/v1alpha1
 kind: ProxyClass
 metadata:
@@ -10,3 +10,11 @@ spec:
     pod:
       nodeSelector:
         kubernetes.io/hostname: vmi2735515.contaboserver.net
+      securityContext:
+        sysctls:
+          - name: net.ipv4.ip_local_port_range
+            value: "20000 29999"
+      tailscaleContainer:
+        env:
+          - name: TS_DEBUG_MTU
+            value: "1170"
