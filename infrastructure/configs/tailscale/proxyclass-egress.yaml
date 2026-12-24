@@ -1,7 +1,8 @@
 # Direct WireGuard connections for the egress proxies (README "Tailscale egress proxies").
 # - Port range: the node NAT keeps these source ports (nftables-edge), so peers can connect directly.
-# - MTU: pod MTU 1230 minus 60 bytes of WireGuard/UDP/IPv4 headers. Above that, datagrams are
-#   fragmented and lost on the Internet (tailscale/tailscale#22133). It disables IPv6 in the
+# - MTU: pod MTU 1230 minus 60 bytes of WireGuard/UDP/IPv4 headers, rounded down to a multiple of
+#   16 (WireGuard padding: 1170 is sent as 1184). Above that, datagrams are fragmented and
+#   lost (tailscale/tailscale#22133). It disables IPv6 in the
 #   tunnel: do not use this class for Ingress proxies, whose MagicDNS name has an IPv6 address.
 apiVersion: tailscale.com/v1alpha1
 kind: ProxyClass
@@ -17,4 +18,4 @@ spec:
       tailscaleContainer:
         env:
           - name: TS_DEBUG_MTU
-            value: "1170"
+            value: "1168"

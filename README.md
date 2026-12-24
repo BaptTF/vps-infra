@@ -986,7 +986,7 @@ Every egress Service sets `tailscale.com/proxy-class: egress`, or `contabo` to a
 | Setting | Why |
 |---|---|
 | `net.ipv4.ip_local_port_range` = 20000-29999 | `nftables-edge` keeps these source ports ([Public interface filter](#public-interface-filter)). The flannel masquerade picks a random port per destination, and peers behind a NAT cannot answer it |
-| `TS_DEBUG_MTU` = 1170 | Pod MTU (1230) minus 60 bytes of WireGuard headers. With the default 1280, datagrams are fragmented and mostly lost on the Internet ([tailscale#22133](https://github.com/tailscale/tailscale/issues/22133)). It turns IPv6 off in the tunnel, so Ingress proxies do not use these classes |
+| `TS_DEBUG_MTU` = 1168 | Pod MTU (1230) minus 60 bytes of WireGuard headers, rounded down to a multiple of 16 (WireGuard padding: 1170 is already too big). Above that, datagrams are fragmented and many are lost ([tailscale#22133](https://github.com/tailscale/tailscale/issues/22133)). It turns IPv6 off in the tunnel, so Ingress proxies do not use these classes |
 
 Egress Services are `ssa: IfNotPresent`: Flux does not update an existing one. Apply an annotation change with `kubectl annotate` too.
 
