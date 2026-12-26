@@ -545,6 +545,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Camille | https://camille.bapttf.com | Public (Authelia, group:family) |
 | Alex | https://alex.bapttf.com | Public (Authelia, group:family) |
 | Maison Roquefort | https://maison.bapttf.com | Public (Authelia, group:family) |
+| Scans | https://scans.bapttf.com | Public (Authelia, group:family) |
 | Hardware | https://hardware.bapttf.com | Public |
 | Home Assistant (Roquefort) | https://ha.bapttf.com | Public (Home Assistant login) |
 | Home Assistant (Eyguians) | https://eyguians.bapttf.com | Public (Home Assistant login) |
@@ -584,7 +585,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `scans`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -608,7 +609,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (tripkit frontend) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, documentation, hardware, maison-roquefort, sws, opencode-dashboard, authelia, tripkit-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, documentation, hardware, maison-roquefort, scans, sws, opencode-dashboard, authelia, tripkit-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry), `mcps` (`prometheus`) |
 
 What breaks when an image moves to non-root:
@@ -916,6 +917,19 @@ Image publique `ghcr.io/bapttf/hardware` publiée par GitHub Actions sur push `m
 Portail des services (`bapttf.com` + Tailscale) et documentation généraliste, repo privé `BaptTF/documentation` (Astro Starlight statique servi par `static-web-server` sur 8080).
 
 Image privée `ghcr.io/bapttf/documentation` publiée par GitHub Actions sur push `main`, pull secret depuis Infisical `/github/b`, suivi par Flux (`ImagePolicy/documentation`, digest `:latest`). Accessible sur `https://docs.bapttf.com` derrière Authelia (`group:family`) et sur Tailscale (`https://docs`, `tag:docs` — règles d'accès dans `infra-private`). NetworkPolicy : ingress depuis Traefik et le proxy Tailscale `docs` uniquement, aucun egress.
+
+---
+
+## Scans (scans.bapttf.com)
+
+Visionneuse de scans 3D privés, repo privé `BaptTF/scans` (SvelteKit statique servi par `static-web-server` sur 8080). Protégée par Authelia (`group:family`). NetworkPolicy : ingress depuis Traefik uniquement, aucun egress.
+
+| Image privée | Construite par | Contenu |
+|---|---|---|
+| `ghcr.io/bapttf/scans` | `BaptTF/scans`, push `main` | Le site, sans aucune donnée |
+| `ghcr.io/bapttf/scans-data` | `BaptTF/infra-private`, push `main` qui touche `scans/web/` | Les scans, montés en lecture seule sur `/var/public/data` par un volume `image` |
+
+Flux suit le digest `:latest` des deux (`ImagePolicy/scans`, `ImagePolicy/scans-data`), pull secret depuis Infisical `/github/b`. Toutes les réponses sont en `Cache-Control: private` : Cloudflare garderait sinon des copies accessibles sans Authelia. Ajouter ou modifier un scan : `scans/README.md` d'`infra-private`.
 
 ---
 

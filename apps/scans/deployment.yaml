@@ -1,0 +1,71 @@
+# Private 3D scan viewer at scans.bapttf.com (repo BaptTF/scans): SvelteKit static build
+# served by static-web-server on port 8080. The scans themselves are a second private image,
+# built by BaptTF/infra-private and mounted as a read-only image volume.
+# Flux pins the digest of :latest via the scans and scans-data ImagePolicies.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scans
+  namespace: scans
+  labels:
+    app: scans
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scans
+  template:
+    metadata:
+      labels:
+        app: scans
+    spec:
+      imagePullSecrets:
+        - name: ghcr-login-secret
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: scans
+          image: ghcr.io/bapttf/scans:latest # {"$imagepolicy": "flux-system:scans"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/public/data
+              readOnly: true
+      volumes:
+        - name: data
+          image:
+            reference: ghcr.io/bapttf/scans-data:latest # {"$imagepolicy": "flux-system:scans-data"}
+            pullPolicy: IfNotPresent

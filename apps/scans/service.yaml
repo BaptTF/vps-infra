@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scans
+  namespace: scans
+  labels:
+    app: scans
+spec:
+  selector:
+    app: scans
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

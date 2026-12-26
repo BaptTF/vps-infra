@@ -19,6 +19,7 @@ resources:
   - mcps.yaml
   - openbot.yaml
   - opencode-dashboard.yaml
+  - scans.yaml
   - some-roast.yaml
   - tripkit.yaml
   - vaultwarden.yaml

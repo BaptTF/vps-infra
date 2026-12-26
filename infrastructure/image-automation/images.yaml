@@ -295,6 +295,60 @@ spec:
     alphabetical:
       order: asc
 ---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: scans
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/scans
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: scans
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: scans
+  interval: 30s
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: scans-data
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/scans-data
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: scans-data
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: scans-data
+  interval: 30s
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
 # Third-party image owned by Flux Image Automation instead of Renovate:
 # releases of lmandrelli/some-roast-bot deploy as soon as published.
 apiVersion: image.toolkit.fluxcd.io/v1
