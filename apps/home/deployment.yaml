@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: home
-          image: ghcr.io/bapttf/home:latest@sha256:444f2e162301aad712792c0fbecb6970a340c63a2800d33434157b37124c86b4 # {"$imagepolicy": "flux-system:home"}
+          image: ghcr.io/bapttf/home:latest@sha256:6a6ba7269723e74680e89eba2002199a65b39d1d24154c31c9152c345c771ed0 # {"$imagepolicy": "flux-system:home"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
