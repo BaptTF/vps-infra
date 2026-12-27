@@ -1,0 +1,24 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: home
+  namespace: home
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    # Safari asks for the home screen icon without cookies: Authelia would answer with its login page.
+    - match: Host(`home.bapttf.com`) && PathRegexp(`^/icons/[a-z0-9]+[.](png|svg|webmanifest)$`)
+      kind: Rule
+      services:
+        - name: home
+          port: 80
+    - match: Host(`home.bapttf.com`)
+      kind: Rule
+      middlewares:
+        - name: forwardauth-authelia
+          namespace: authelia
+      services:
+        - name: home
+          port: 80
+  tls: {}

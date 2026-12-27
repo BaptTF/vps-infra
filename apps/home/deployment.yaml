@@ -1,0 +1,61 @@
+# Family home page at home.bapttf.com (repo BaptTF/home): SvelteKit static build
+# served by static-web-server on port 8080.
+# Flux pins the digest of :latest via the home ImagePolicy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: home
+  namespace: home
+  labels:
+    app: home
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: home
+  template:
+    metadata:
+      labels:
+        app: home
+    spec:
+      imagePullSecrets:
+        - name: ghcr-login-secret
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: home
+          image: ghcr.io/bapttf/home:latest@sha256:444f2e162301aad712792c0fbecb6970a340c63a2800d33434157b37124c86b4 # {"$imagepolicy": "flux-system:home"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
