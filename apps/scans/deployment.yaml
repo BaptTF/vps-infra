@@ -67,5 +67,5 @@ spec:
       volumes:
         - name: data
           image:
-            reference: ghcr.io/bapttf/scans-data:latest@sha256:16d32101fe169be482710da7376ecb92f9680de8c7520e947623fc741f92825f # {"$imagepolicy": "flux-system:scans-data"}
+            reference: ghcr.io/bapttf/scans-data:latest@sha256:32ed74b1f4a30fc139399872dce042740e09ca7fbc12ca4b2e32c2ea61623fd2 # {"$imagepolicy": "flux-system:scans-data"}
             pullPolicy: IfNotPresent
