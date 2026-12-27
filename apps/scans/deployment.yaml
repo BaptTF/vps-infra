@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: scans
-          image: ghcr.io/bapttf/scans:latest@sha256:65d295dce4a030cbf9f4988fd9d87aab30f28e185577fb523970b2d423fa3ea5 # {"$imagepolicy": "flux-system:scans"}
+          image: ghcr.io/bapttf/scans:latest@sha256:9ca32acf0cf10b7148438980f0287868638b9721ee7dbd4e712e67f24cba3112 # {"$imagepolicy": "flux-system:scans"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
