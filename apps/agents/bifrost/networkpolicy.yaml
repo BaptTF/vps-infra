@@ -29,12 +29,6 @@ spec:
               app: vulcain-legacy
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: opencode-dashboard
-          podSelector:
-            matchLabels:
-              app: opencode-dashboard
-        - namespaceSelector:
-            matchLabels:
               kubernetes.io/metadata.name: some-roast
           podSelector:
             matchLabels:

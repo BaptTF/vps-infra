@@ -80,9 +80,6 @@ access_control:
     - domain: docs.bapttf.com
       policy: one_factor
       subject: "group:family"
-    - domain: oc-board.bapttf.com
-      policy: one_factor
-      subject: "group:family"
     - domain: camille.bapttf.com
       policy: one_factor
       subject: "group:family"

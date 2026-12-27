@@ -586,7 +586,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `home`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `opencode-dashboard`, `scans`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `home`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `scans`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -610,7 +610,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (tripkit frontend) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, documentation, hardware, home, maison-roquefort, scans, sws, opencode-dashboard, authelia, tripkit-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
+| 65532 | ai-usage-exporter, alex-site, billing-exporter, documentation, hardware, home, maison-roquefort, scans, sws, authelia, tripkit-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry), `mcps` (`prometheus`) |
 
 What breaks when an image moves to non-root:
@@ -1203,9 +1203,9 @@ Bifrost loads provider API keys from the Kubernetes secret `bifrost-secret` in n
 | `GROQ_API_KEY` | Groq API key (provider `groq`, whisper transcriptions) |
 | `OPENCODE_GO_API_KEY_B` | OpenCode Go subscription API key, account B (https://opencode.ai/auth → Go). Backs two providers: `opencode-go` (OpenAI-compatible, models `glm-5.2`/`glm-5.1`/`glm-5`/`kimi-k2.7-code`/`kimi-k2.6`/`kimi-k2.5`/`deepseek-v4-pro`/`deepseek-v4-flash`/`mimo-v2.5`/`mimo-v2.5-pro`/`mimo-v2-pro`/`mimo-v2-omni`) and `opencode-go-anthropic` (Anthropic-compatible, models `minimax-m3`/`minimax-m2.7`/`minimax-m2.5`/`qwen3.7-max`/`qwen3.7-plus`/`qwen3.6-plus`/`qwen3.5-plus`). Same key used for both — Bifrost sends the right auth header per `base_provider_type`. |
 
-The `opencode-go` provider rotates over `OPENCODE_GO_API_KEY_B`, `_R` and `_N` from `bifrost-secret-opencode` (`/agents/bifrost/opencode`). Keep the Infisical templates and deployments for Bifrost, `ai-usage-exporter` and `opencode-dashboard` in sync with the provider keys.
+The `opencode-go` provider rotates over `OPENCODE_GO_API_KEY_B`, `_R` and `_N` from `bifrost-secret-opencode` (`/agents/bifrost/opencode`). Keep the Infisical templates and deployments for Bifrost and `ai-usage-exporter` in sync with the provider keys.
 
-`SUBSCRIPTION_ENDS` on `dashboard-infra` controls visibility and current prices, not routing. Retire an expired key from the provider, the three templates and their workloads; keep past invoices in the ledger.
+`SUBSCRIPTION_ENDS` on `dashboard-infra` controls visibility and current prices, not routing. Retire an expired key from the provider, the two templates and their workloads; keep past invoices in the ledger.
 
 The Bedrock provider (`bedrock` in `bifrost_config.json`) does not reference a key `value` — Bifrost's Bedrock provider resolves AWS credentials via the standard SDK chain (env vars / IAM), so the AWS credentials for Bedrock are also stored in this Infisical path under the conventional `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` names.
 

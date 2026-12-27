@@ -300,31 +300,6 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
-  name: opencode-dashboard
-  namespace: flux-system
-spec:
-  image: ghcr.io/rjullien/opencode-usage-tracker
-  interval: 5m
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImagePolicy
-metadata:
-  name: opencode-dashboard
-  namespace: flux-system
-spec:
-  imageRepositoryRef:
-    name: opencode-dashboard
-  interval: 5m
-  digestReflectionPolicy: Always
-  filterTags:
-    pattern: '^main$'
-  policy:
-    alphabetical:
-      order: asc
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
   name: scans
   namespace: flux-system
 spec:
