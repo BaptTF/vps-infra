@@ -1,6 +1,7 @@
-# Ingress only from Traefik. Egress: kube-dns, Tailscale egress proxy reaching
-# homeassistant-appart on port 8123, and public HTTPS (443) for Amazon Alexa
-# signing cert verification (s3.amazonaws.com) and Progressive Response API.
+# Ingress only from Traefik and this app's tagged Tailscale ingress. Egress:
+# kube-dns, Tailscale egress proxy reaching homeassistant-appart on port 8123,
+# and public HTTPS (443) for Amazon Alexa signing cert verification
+# (s3.amazonaws.com) and Progressive Response API.
 # Kubelet probes from the node are always allowed.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -22,6 +23,13 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/parent-resource: alex
+              tailscale.com/parent-resource-ns: alex-site
       ports:
         - protocol: TCP
           port: 8080

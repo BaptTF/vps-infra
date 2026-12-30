@@ -10,4 +10,5 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml
+  - tailscale-ingress.yaml
   - networkpolicy.yaml
