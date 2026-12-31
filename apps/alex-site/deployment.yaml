@@ -1,5 +1,6 @@
 # Alex's site at alex.bapttf.com (repo BaptTF/alex-site): SvelteKit static build
-# served by a Bun HTTP server with a live Home Assistant proxy (/api/ha/*).
+# served by a Bun HTTP server with a live Home Assistant proxy (/api/ha/*)
+# and a Vikunja proxy (/api/vikunja/*).
 # Image tag bumped by ArgoCD Image Updater.
 apiVersion: apps/v1
 kind: Deployment
@@ -58,6 +59,14 @@ spec:
                 secretKeyRef:
                   name: alex-site-ha-secret
                   key: ALEXA_SKILL_ID
+                  optional: true
+            - name: VIKUNJA_URL
+              value: https://task.bapttf.com
+            - name: VIKUNJA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: alex-site-ha-secret
+                  key: VIKUNJA_TOKEN
                   optional: true
             - name: HA_CONVERSATION_AGENT
               value: conversation.opencode_go_claude_haiku_5_5
