@@ -1,4 +1,4 @@
-# Ingress: pods of this namespace, Traefik, Bifrost and Prometheus.
+# Ingress: pods of this namespace, Traefik, Bifrost, alex-site and Prometheus.
 # Kubelet probes from the node are always allowed.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -68,6 +68,29 @@ spec:
           podSelector:
             matchLabels:
               app: bifrost
+      ports:
+        - protocol: TCP
+          port: 3456
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: alex-site
+  namespace: vikunja
+spec:
+  podSelector:
+    matchLabels:
+      app: vikunja
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: alex-site
+          podSelector:
+            matchLabels:
+              app: alex-site
       ports:
         - protocol: TCP
           port: 3456
