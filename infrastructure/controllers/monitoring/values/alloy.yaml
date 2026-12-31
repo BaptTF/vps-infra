@@ -48,7 +48,7 @@ alloy:
       cpu: 10m
       memory: 128Mi
     limits:
-      memory: 256Mi
+      memory: 384Mi
 
 controller:
   type: daemonset
