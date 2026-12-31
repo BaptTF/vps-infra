@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: alex-site
-          image: ghcr.io/bapttf/alex-site:latest@sha256:1a2760afd1c04186bb358469c10ef413cc15bae7cbca6f906a80be23a469a4f9 # {"$imagepolicy": "flux-system:alex-site"}
+          image: ghcr.io/bapttf/alex-site:latest@sha256:51148de613e370839877cbc3a1c90337f787416ed68ea0650f356f313aa6374f # {"$imagepolicy": "flux-system:alex-site"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
