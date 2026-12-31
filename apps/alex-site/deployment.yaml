@@ -61,7 +61,7 @@ spec:
                   key: ALEXA_SKILL_ID
                   optional: true
             - name: VIKUNJA_URL
-              value: https://task.bapttf.com
+              value: http://vikunja.vikunja.svc.cluster.local:3456
             - name: VIKUNJA_TOKEN
               valueFrom:
                 secretKeyRef:
