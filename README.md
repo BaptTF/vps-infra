@@ -538,6 +538,7 @@ Take a provider snapshot first. The node keeps its k3s, Tailscale and firewall s
 | Vaultwarden | https://vault.bapttf.com | Public |
 | JujuDB | https://jujudb.bapttf.com | Public |
 | Vulcain | https://vulcain.bapttf.com | Public (Authelia OIDC, group:family or group:vulcain) |
+| Artifacts | https://artifacts.bapttf.com | Public (UUID) / Authelia OIDC (`group:family`) |
 | Vulcain (legacy, pinned `sha-f66dc3b`) | https://vulcain-legacy.bapttf.com | Public (Authelia ForwardAuth, group:family) |
 | Bifrost (LLM gateway) | https://bifrost (Tailscale) | Tailscale VPN |
 | Infrastructure dashboards | https://dashboard.bapttf.com / https://dashboard (Tailscale) | Authelia (group:family) / Tailscale tag:monitoring |
@@ -586,7 +587,7 @@ Rollback: remove the `clientAuth` block from the `default` TLSOption, then turn 
 
 ## Pod security
 
-Application namespaces (`ai-usage-exporter`, `alex-site`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `home`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `scans`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
+Application namespaces (`ai-usage-exporter`, `alex-site`, `artifacts`, `authelia`, `bapttf-front`, `billing-exporter`, `camille`, `dashboard-infra`, `documentation`, `gowa`, `hardware`, `home`, `immich`, `lldap`, `maison-roquefort`, `mcps`, `openbot`, `openclaw`, `scans`, `some-roast`, `tripkit`, `vaultwarden`, `vikunja`, `vulcain`, `vulcain-legacy`) carry Pod Security Admission labels in their `namespace.yaml`: `enforce: baseline`, `warn: restricted`, `audit: restricted`. The API server refuses a pod that is privileged, uses host namespaces, `hostPath` or added capabilities; restricted violations only print a warning. System namespaces (`kube-system`, `monitoring`, `tailscale`, `system-upgrade`) run node agents and stay unlabelled.
 
 Every application pod sets:
 
@@ -610,7 +611,7 @@ Application containers run as non-root with `runAsNonRoot: true`, an explicit `r
 | 1001 | `mcps` (`weather`) |
 | 999 / 977 / 101 / 99 | valkey (immich, authelia) / searxng / nginx (tripkit frontend) / haproxy (`egress-proxy`) |
 | 20001:20000 | gowa (started as `/app/whatsapp`, not through the root entrypoint's `su-exec`) |
-| 65532 | ai-usage-exporter, alex-site, billing-exporter, documentation, hardware, home, maison-roquefort, scans, sws, authelia, tripkit-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
+| 65532 | ai-usage-exporter, alex-site, artifacts, billing-exporter, documentation, hardware, home, maison-roquefort, scans, sws, authelia, tripkit-backend, some-roast, `mcps` (`tricount`, `stm-taxibus`, `kubernetes`, `loki`) |
 | 65534 | camille git sync (`nobody`: ssh needs a passwd entry), `mcps` (`prometheus`) |
 
 What breaks when an image moves to non-root:
@@ -1113,7 +1114,7 @@ Rotating `password` or `session-secret` invalidates every session.
 
 ## Authelia OIDC
 
-Authelia is the OIDC provider for Immich, Vikunja and Vulcain.
+Authelia is the OIDC provider for Immich, Vikunja, Vulcain and Artifacts.
 
 Vulcain runs beside `postgres-cluster` on `zeus`. Accounts and courses use the `vulcain` database; notes and conversations live on `vulcain-zeus`. Restore both with the same `/data` paths.
 The `ca` entry in Infisical `/vulcain/db` is the public `ca.crt` from `cnpg-system/postgres-cluster-ca`. Refresh it when rotating the CNPG CA and restart Vulcain to reload the trust bundle.
@@ -1136,6 +1137,7 @@ In project `infrastructure`, environment `prod`, path `/authelia`, add:
 | `immich-oidc-client-secret-hash` | pbkdf2 hash of the Immich client secret (for Authelia) |
 | `vikunja-oidc-client-secret-hash` | pbkdf2 hash of the Vikunja client secret (for Authelia) |
 | `vulcain-oidc-client-secret-hash` | PBKDF2 digest of Vulcain’s client secret |
+| `artifacts-oidc-client-secret-hash` | PBKDF2 digest of Artifacts' OIDC client secret (`group:family`, PKCE S256; plaintext in `/artifacts` `oidc-client-secret`) |
 
 Path `/vikunja`:
 
@@ -1222,6 +1224,7 @@ Every Bifrost client authenticates with its own virtual key (VK), so cost and to
 | `ha-appart` | Alex's Home Assistant (`homeassistant-appart`) | `opencode-go` only |
 | `ha-roquefort` | Roquefort Home Assistant (`homeassistant`) | `opencode-go` only |
 | `openbot` | OpenBot (`openbot` namespace) | `opencode-go`, `helios`; same MCPs as `tailscale-baptiste` |
+| `artifacts` | Artifacts (`artifacts` namespace, opt-in `window.ai`) | `opencode-go` (`deepseek-v4.1-flash` only); no MCPs |
 | `grokbot-b` | Grok Bot (`tag:agents`), through the Tailscale ingress (`/mcp`) | no provider; MCPs: `tricount` (RO), `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `stm_taxibus` |
 | `tailscale-baptiste` | Baptiste's OpenCode, through the Tailscale ingress | `gemini`, `groq`, `opencode-go`, `helios`; MCPs: `tricount` (RO), `vikunja_baptiste`, `context7`, `gowa`, `ha_home`, `ha_eyg`, `ha_appart`, `kubernetes` (RO), `prometheus` (RO), `loki` (RO), `weather`, `osm`, `searxng`, `brave`, `immich_baptiste` (RO), `immich_famille` (RO), `github_baptiste`, `google_baptiste`, `ssh_ha`, `ssh_ha_eyg`, `ssh_nas`, `talos_cdp`, `stm_taxibus` |
 | `tailscale-emma` | Emma's OpenCode (Mac), through the Tailscale ingress | same as `vulcain` |

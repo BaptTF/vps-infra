@@ -1,0 +1,126 @@
+# Self-hosted sandboxed HTML artifacts service at artifacts.bapttf.com (repo BaptTF/artifacts).
+# Flux pins the digest of :latest via the artifacts ImagePolicy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: artifacts
+  namespace: artifacts
+  labels:
+    app: artifacts
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      app: artifacts
+  template:
+    metadata:
+      labels:
+        app: artifacts
+    spec:
+      imagePullSecrets:
+        - name: ghcr-login-secret
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: artifacts
+          image: ghcr.io/bapttf/artifacts:latest # {"$imagepolicy": "flux-system:artifacts"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+          env:
+            - name: LISTEN_ADDR
+              value: ":8080"
+            - name: METRICS_ADDR
+              value: ":9090"
+            - name: PUBLIC_URL
+              value: https://artifacts.bapttf.com
+            - name: SITE_NAME
+              value: Artifacts
+            - name: OIDC_PROVIDER_NAME
+              value: Authelia
+            - name: SKILL_NAME
+              value: bapttf-artifacts
+            - name: TRUSTED_IP_HEADER
+              value: CF-Connecting-IP
+            - name: DB_HOST
+              value: postgres-cluster-rw.cnpg-system.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: artifacts
+            - name: DB_SSLMODE
+              value: prefer
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: artifacts-db-secret
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: artifacts-db-secret
+                  key: password
+            - name: OIDC_ISSUER
+              value: https://auth.bapttf.com
+            - name: OIDC_CLIENT_ID
+              value: artifacts
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: artifacts-secrets
+                  key: oidc-client-secret
+            - name: AI_API_URL
+              value: http://bifrost.openclaw.svc.cluster.local:8080/v1/chat/completions
+            - name: AI_MODEL
+              value: opencode-go/deepseek-v4.1-flash
+            - name: AI_MAX_TOKENS
+              value: "1024"
+            - name: AI_DAILY_LIMIT
+              value: "500"
+            - name: AI_ARTIFACT_HOURLY_LIMIT
+              value: "60"
+            - name: AI_IP_RPM
+              value: "10"
+            - name: AI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: artifacts-bifrost
+                  key: AI_API_KEY
+                  optional: true
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

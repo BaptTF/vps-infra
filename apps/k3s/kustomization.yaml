@@ -5,6 +5,7 @@ resources:
   - ai-usage-exporter.yaml
   - alex-site.yaml
   - archive-index.yaml
+  - artifacts.yaml
   - bapttf-front.yaml
   - billing-exporter.yaml
   - camille.yaml

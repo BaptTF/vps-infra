@@ -219,3 +219,19 @@ spec:
     - port: http-metrics
       path: /metrics
       interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: artifacts
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [artifacts]
+  selector:
+    matchLabels:
+      app: artifacts
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s

@@ -28,7 +28,7 @@ spec:
             matchExpressions:
               - key: kubernetes.io/metadata.name
                 operator: In
-                values: [archive-index, authelia, gowa, jujudb, lldap, some-roast, tripkit, vaultwarden, vikunja]
+                values: [archive-index, artifacts, authelia, gowa, jujudb, lldap, some-roast, tripkit, vaultwarden, vikunja]
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: vulcain

@@ -41,6 +41,12 @@ spec:
               app: openbot
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: artifacts
+          podSelector:
+            matchLabels:
+              app: artifacts
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: tailscale
           podSelector:
             matchLabels:

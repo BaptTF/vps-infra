@@ -189,6 +189,23 @@ identity_providers:
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
+      - client_id: artifacts
+        client_name: Artifacts
+        client_secret: '{{ secret "/config/secrets/artifacts-oidc-client-secret-hash" }}'
+        public: false
+        authorization_policy: family_only
+        consent_mode: pre-configured
+        pre_configured_consent_duration: 1y
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris:
+          - https://artifacts.bapttf.com/auth/callback
+        scopes: [openid, profile, email]
+        response_types: [code]
+        grant_types: [authorization_code]
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: client_secret_basic
 
 telemetry:
   metrics:

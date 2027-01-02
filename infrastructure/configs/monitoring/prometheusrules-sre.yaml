@@ -393,3 +393,45 @@ spec:
           annotations:
             summary: "NAS {{ $labels.instance }} has less than 64 MiB of available RAM"
             description: "{{ $labels.instance }} memAvailReal + memCached is {{ $value }} kB."
+    - name: sre-artifacts
+      rules:
+        # Link-based AI artifacts only reach opencode-go/deepseek-v4.1-flash via the
+        # dedicated `artifacts` Bifrost VK. Alert early on bursts, blocked spam, quota
+        # exhaustion, or abnormal spend in case a public artifact link leaks.
+        - alert: ArtifactsAIRequestBurst
+          expr: increase(artifacts_ai_requests_total{status="ok"}[15m]) > 50
+          labels:
+            severity: critical
+          annotations:
+            summary: "Burst of AI requests on artifacts.bapttf.com"
+            description: "{{ $value | humanize }} successful AI completions in 15 minutes. Check Loki logs for artifact_id and IP, and disable AI on the artifact or set AI_DAILY_LIMIT=-1 if abused."
+        - alert: ArtifactsAIAbuseBlocked
+          expr: sum(increase(artifacts_ai_requests_total{status=~"rate_limited|quota_exceeded"}[15m])) > 15
+          labels:
+            severity: warning
+          annotations:
+            summary: "Repeated AI rate-limit or quota rejections on artifacts"
+            description: "{{ $value | humanize }} AI requests were blocked (rate_limited/quota_exceeded) in 15 minutes. Possible abuse of a leaked artifact link."
+        - alert: ArtifactsAIDailyQuotaHigh
+          expr: artifacts_ai_daily_quota_used / (artifacts_ai_daily_quota_limit > 0) > 0.8
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Artifacts daily AI quota above 80%"
+            description: "{{ $value | humanizePercentage }} of the 24h global AI cap is used."
+        - alert: ArtifactsBifrostCostHigh
+          expr: sum(increase(bifrost_cost_total{virtual_key_name="artifacts"}[24h])) > 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Abnormal Bifrost AI cost for artifacts VK"
+            description: "The `artifacts` Bifrost virtual key accrued ${{ $value | printf \"%.2f\" }} API-equivalent over 24h."
+        - alert: ArtifactsKVAbuseBlocked
+          expr: sum(increase(artifacts_kv_writes_total{status=~"rate_limited|quota_exceeded"}[15m])) > 20
+          labels:
+            severity: warning
+          annotations:
+            summary: "Repeated KV storage abuse blocked on artifacts"
+            description: "{{ $value | humanize }} artifact KV writes were blocked (rate_limited/quota_exceeded) in 15 minutes."

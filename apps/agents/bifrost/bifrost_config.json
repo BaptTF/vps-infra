@@ -629,6 +629,15 @@
         ]
       },
       {
+        "id": "artifacts",
+        "name": "artifacts",
+        "value": "env.BIFROST_VK_ARTIFACTS",
+        "is_active": true,
+        "provider_configs": [
+          { "provider": "opencode-go", "allowed_models": ["deepseek-v4.1-flash"], "key_ids": ["*"], "weight": 1 }
+        ]
+      },
+      {
         "id": "grokbot-b",
         "name": "grokbot-b",
         "value": "env.BIFROST_VK_GROKBOT_B",

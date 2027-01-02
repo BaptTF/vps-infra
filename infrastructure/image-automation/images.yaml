@@ -88,6 +88,33 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
+  name: artifacts
+  namespace: flux-system
+spec:
+  image: ghcr.io/bapttf/artifacts
+  interval: 5m
+  secretRef:
+    name: ai-platform-ghcr-login-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: artifacts
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: artifacts
+  interval: 30s
+  digestReflectionPolicy: Always
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
   name: bapttf-front
   namespace: flux-system
 spec:

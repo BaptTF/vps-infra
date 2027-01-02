@@ -1,0 +1,80 @@
+# Run from infrastructure/configs/monitoring:
+#   python3 -c 'import yaml,sys; yaml.safe_dump(yaml.safe_load(open("prometheusrules-sre.yaml"))["spec"], sys.stdout)' > /tmp/sre-rules.yaml
+#   promtool test rules tests/sre-artifacts.test.yaml
+rule_files:
+  - /tmp/sre-rules.yaml
+
+evaluation_interval: 1m
+
+tests:
+  # Burst of 60 successful AI calls in 15 minutes + 25 blocked requests -> fires both alerts.
+  - interval: 1m
+    input_series:
+      - series: 'artifacts_ai_requests_total{job="artifacts", status="ok"}'
+        values: '0+4x20'
+      - series: 'artifacts_ai_requests_total{job="artifacts", status="rate_limited"}'
+        values: '0+2x20'
+      - series: 'artifacts_ai_requests_total{job="artifacts", status="quota_exceeded"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: ArtifactsAIRequestBurst
+        exp_alerts:
+          - exp_labels: {severity: critical, job: artifacts, status: ok}
+            exp_annotations:
+              summary: "Burst of AI requests on artifacts.bapttf.com"
+              description: "60 successful AI completions in 15 minutes. Check Loki logs for artifact_id and IP, and disable AI on the artifact or set AI_DAILY_LIMIT=-1 if abused."
+      - eval_time: 16m
+        alertname: ArtifactsAIAbuseBlocked
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Repeated AI rate-limit or quota rejections on artifacts"
+              description: "30 AI requests were blocked (rate_limited/quota_exceeded) in 15 minutes. Possible abuse of a leaked artifact link."
+
+  # Normal family usage (5 AI calls over 15m, 10% daily quota, $0.05 Bifrost cost): quiet.
+  - interval: 1m
+    input_series:
+      - series: 'artifacts_ai_requests_total{job="artifacts", status="ok"}'
+        values: '0 1 1 1 2 2 2 3 3 3 4 4 4 5 5 5 5 5 5 5'
+      - series: 'artifacts_ai_daily_quota_used{job="artifacts"}'
+        values: '50x20'
+      - series: 'artifacts_ai_daily_quota_limit{job="artifacts"}'
+        values: '500x20'
+      - series: 'bifrost_cost_total{job="bifrost", virtual_key_name="artifacts", model="deepseek-v4.1-flash"}'
+        values: '0+0.002x20'
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: ArtifactsAIRequestBurst
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: ArtifactsAIDailyQuotaHigh
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: ArtifactsBifrostCostHigh
+        exp_alerts: []
+
+  # Daily quota > 80% for 5m and Bifrost cost > $1 over 24h -> both critical alerts fire.
+  - interval: 1m
+    input_series:
+      - series: 'artifacts_ai_daily_quota_used{job="artifacts"}'
+        values: '420x15'
+      - series: 'artifacts_ai_daily_quota_limit{job="artifacts"}'
+        values: '500x15'
+      - series: 'bifrost_cost_total{job="bifrost", virtual_key_name="artifacts", model="deepseek-v4.1-flash"}'
+        values: '0 1.25x14'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ArtifactsAIDailyQuotaHigh
+        exp_alerts:
+          - exp_labels: {severity: critical, job: artifacts}
+            exp_annotations:
+              summary: "Artifacts daily AI quota above 80%"
+              description: "84% of the 24h global AI cap is used."
+      - eval_time: 10m
+        alertname: ArtifactsBifrostCostHigh
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "Abnormal Bifrost AI cost for artifacts VK"
+              description: "The `artifacts` Bifrost virtual key accrued $1.25 API-equivalent over 24h."

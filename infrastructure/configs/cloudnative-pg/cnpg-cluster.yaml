@@ -119,3 +119,10 @@ spec:
         login: true
         passwordSecret:
           name: vulcain-db-secret
+      - connectionLimit: 10
+        ensure: present
+        inherit: true
+        name: artifacts
+        login: true
+        passwordSecret:
+          name: artifacts-db-secret
