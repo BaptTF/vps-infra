@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: artifacts
-          image: ghcr.io/bapttf/artifacts:latest@sha256:086d005bf11cd260551020c371bc2bd2509747184ef6e3ef921631c91226f969 # {"$imagepolicy": "flux-system:artifacts"}
+          image: ghcr.io/bapttf/artifacts:latest@sha256:2bc078947a490cd2569a3e07429471dbf13aac44c37bfe0facbb6ecf1af1d9c5 # {"$imagepolicy": "flux-system:artifacts"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
